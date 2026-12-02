@@ -78,7 +78,7 @@ export async function loadWaitlist() {
       escapeHtml(entry.specialization),
       escapeHtml(entry.doctorName || "Bất kỳ"),
       `<span class="chip ${entry.priority === "urgent" ? "chip--busy" : entry.priority === "high" ? "chip--pending" : "chip--plain"}">${escapeHtml(PRIORITY_LABELS[entry.priority])}</span>`,
-      `<span class="mono">${escapeHtml(entry.createdAt)}</span>`,
+      `<span class="mono">${escapeHtml(formatTime(entry.createdAt))}</span>`,
     ]),
     "Danh sách chờ đang trống.",
   );
@@ -102,7 +102,7 @@ export async function loadWaitlist() {
       `${escapeHtml(item.doctorName)}<br><span class="mono">${escapeHtml(item.date)} ${escapeHtml(item.startTime)}–${escapeHtml(item.endTime)}</span>`,
       escapeHtml(REASON_LABELS[item.reason] || item.reason),
       `<span class="${item.outcome === "no_candidate" ? "wl-alert" : ""}">${escapeHtml(OUTCOME_LABELS[item.outcome])}</span>`,
-      `<span class="mono">${escapeHtml(item.createdAt)}</span>`,
+      `<span class="mono">${escapeHtml(formatTime(item.createdAt))}</span>`,
     ]),
     "Chưa có khung giờ nào được giải phóng.",
   );

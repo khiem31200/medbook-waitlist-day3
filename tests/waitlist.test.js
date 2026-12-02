@@ -612,6 +612,59 @@ test("AC-02.11 bệnh nhân đã chấp nhận (mục chờ fulfilled) ⇒ khôn
   assert.equal(await lastOutcome(other), "no_candidate");
 });
 
+test("AC-02.12 (CR-01) chấp nhận một lời mời ⇒ lời mời pending khác của cùng mục chờ bị rút, slot đó mời người kế tiếp", async () => {
+  const slotA = await createSlot({ startTime: "08:30", endTime: "09:00" });
+  const slotB = await createSlot({ startTime: "14:00", endTime: "14:30" });
+  await addWaiting(1, { priority: "urgent" });
+  await addWaiting(2, { priority: "normal" });
+  await release(slotA);
+  await release(slotB);
+  await offerService.processReleases();
+  const offerA = await pendingOffer(slotA);
+  const offerB = await pendingOffer(slotB);
+  // DA-07: hai lời mời không trùng giờ cho cùng bệnh nhân là hợp lệ.
+  assert.equal(offerA.patient_id, 1);
+  assert.equal(offerB.patient_id, 1);
+
+  assert.equal((await accept(1, offerA.id)).response.status, 200);
+  await offerService.idle();
+  await offerService.processReleases();
+
+  const second = await accept(1, offerB.id);
+  assert.equal(second.response.status, 409);
+  assert.equal(await offerStatus(offerB.id), "withdrawn");
+  const { rows } = await pool.query(
+    `select count(*)::int as n from appointments
+     where patient_id = 1 and slot_id = any($1) and status in ('booked','confirmed')`,
+    [[slotA, slotB]],
+  );
+  assert.equal(rows[0].n, 1);
+  assert.equal((await pendingOffer(slotB)).patient_id, 2);
+});
+
+test("AC-02.12 (CR-01) cùng bệnh nhân chấp nhận đồng thời 2 lời mời của một mục chờ ⇒ đúng 1 thành công, không 500", async () => {
+  for (let round = 0; round < 5; round += 1) {
+    await offerService.idle();
+    await migrateAndSeed({ reset: true });
+    const slotA = await createSlot({ startTime: "08:30", endTime: "09:00" });
+    const slotB = await createSlot({ startTime: "14:00", endTime: "14:30" });
+    await addWaiting(1, { priority: "urgent" });
+    await release(slotA);
+    await release(slotB);
+    await offerService.processReleases();
+    const [a, b] = [await pendingOffer(slotA), await pendingOffer(slotB)];
+    const results = await Promise.all([accept(1, a.id), accept(1, b.id)]);
+    const statuses = results.map((r) => r.response.status).sort();
+    assert.deepEqual(statuses, [200, 409], `round ${round}`);
+    const { rows } = await pool.query(
+      `select count(*)::int as n from appointments
+       where patient_id = 1 and slot_id = any($1) and status in ('booked','confirmed')`,
+      [[slotA, slotB]],
+    );
+    assert.equal(rows[0].n, 1, `round ${round}`);
+  }
+});
+
 test("AC-08.5 bệnh nhân chỉ thấy lời mời của mình, không thấy mức ưu tiên/vị trí, có serverNow", async () => {
   await makeOffer([1]);
   const mine = await request("/api/my-offers", { headers: headers(USER_OF_PATIENT[1]) });

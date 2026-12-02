@@ -44,8 +44,9 @@ async function listForStaff({ outcome } = {}) {
        e.slot_id as "slotId",
        e.reason,
        e.outcome,
-       to_char(e.created_at, 'YYYY-MM-DD HH24:MI:SS') as "createdAt",
-       to_char(e.processed_at, 'YYYY-MM-DD HH24:MI:SS') as "processedAt",
+       -- CR-02: ISO-8601 UTC; UI định dạng theo giờ địa phương
+       to_char(e.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "createdAt",
+       to_char(e.processed_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "processedAt",
        d.name as "doctorName",
        sp.name as specialization,
        to_char(s.date, 'YYYY-MM-DD') as date,

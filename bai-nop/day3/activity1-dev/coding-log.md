@@ -139,3 +139,18 @@ npm run lint → 0 lỗi
 - Ghi chú: ______________________________________________
 
 **Commit:** `feat(waitlist): batch 3`
+
+---
+
+## Fixes from review (Bước 5.2)
+
+**Task:** T039–T041 (thêm vào `tasks.md` Phase 5b **trước** khi sửa code — Nguyên tắc VII).
+
+| Review ID | Điều đã xảy ra |
+|---|---|
+| CR-01 | 1) Viết test AC-02.12 từ kịch bản lỗi → chạy: **đỏ** (`actual: 200, expected: 409`) — chứng minh lỗi thật. 2) Cập nhật spec (AC-02.12, FR-010), data-model (lý do `withdrawn`), plan (thứ tự khóa), tasks (T039–T041). 3) Sửa `accept`. 4) Lần chạy tiếp còn 2 test đỏ — **lỗi do test**: bệnh nhân 1 có sẵn lịch seed nên đếm ra 2; sửa phép đếm chỉ tính slot A/B (không nới assertion). 5) Test đồng thời đỏ 1/5 vòng với **500**: nguyên nhân gốc là deadlock — A giữ `slotA FOR UPDATE` + mục chờ, ghi sự kiện cho slotB cần `KEY SHARE` (khóa FK) trên slotB mà B đang giữ `FOR UPDATE`; B chờ khóa mục chờ của A. Sửa: khóa mục chờ **trước** slot, dùng `FOR NO KEY UPDATE` để không chặn insert có FK của Engine. Cập nhật plan trước. 6) 64/64 xanh, 3 lần liên tiếp |
+| CR-02 | Đổi định dạng thời gian 2 endpoint mới sang ISO UTC; UI định dạng giờ địa phương |
+
+**Bài học:** cả 62 test ban đầu đều xanh nhưng **review** mới phát hiện CR-01; và chính **test đồng thời** viết cho bản sửa mới phát hiện deadlock — lỗi mà review bằng mắt bỏ sót.
+
+**Kết quả:** `npm test` → tests 64 · pass 64 · fail 0 · `npm run lint` → 0 lỗi.

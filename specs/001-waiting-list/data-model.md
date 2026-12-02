@@ -36,7 +36,7 @@ Chỉ mục: **unique** `one_pending_offer_per_slot (slot_id) where status='pend
 |---|---|---|
 | id | serial PK | |
 | slot_id | int FK slots | |
-| reason | `cancel/reopen/declined/expired` | |
+| reason | `cancel/reopen/declined/expired/withdrawn` | `withdrawn`: lời mời bị rút vì mục chờ đã được đáp ứng (AC-02.12) |
 | created_at | timestamptz default now() | |
 | processed_at | timestamptz null | null = chưa xử lý |
 | outcome | `offered/no_candidate/skipped` null | |

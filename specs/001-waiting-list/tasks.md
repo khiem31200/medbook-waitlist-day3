@@ -65,6 +65,12 @@
 - [X] T035 [US3] Route `GET /api/offers`, `GET /api/slot-releases` — `src/routes/waitlist.routes.js` — (API-07, API-08)
 - [X] T036 [US3] UI nhân viên: bảng lời mời + bảng sự kiện slot — `public/js/views/waitlist.js`, `public/index.html`
 
+## Phase 5b: Sửa từ review (Bước 5.2)
+
+- [X] T039 [US1] Test AC-02.12: hai lời mời của cùng mục chờ — tuần tự và **đồng thời** — `tests/waitlist.test.js` — (CR-01)
+- [X] T040 [US1] `accept` khóa mục chờ (slot → mục chờ → lời mời), từ chối khi mục chờ không còn `waiting`, rút lời mời `pending` khác của mục chờ + sự kiện `withdrawn`; migration thêm lý do `withdrawn` — `src/services/offerService.js`, `src/repositories/{offer,waitlist}Repository.js`, `src/db/migrate.js` — (FR-010, CR-01)
+- [X] T041 API danh sách chờ / sự kiện trả thời gian ISO-8601 UTC; UI định dạng theo giờ địa phương — `src/repositories/{waitlist,slotRelease}Repository.js`, `public/js/views/waitlist.js` — (CR-02)
+
 ## Phase 6: Polish
 
 - [X] T037 Cập nhật `MEDBOOK.md` (API mới, biến môi trường) — `MEDBOOK.md`

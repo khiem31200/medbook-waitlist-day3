@@ -141,7 +141,9 @@ async function findOwnedOffer(offerId, patientId) {
 }
 
 /**
- * Chấp nhận lời mời (FR-010; AC-02.1–02.10). Thứ tự khóa: slot → lời mời → mục chờ.
+ * Chấp nhận lời mời (FR-010; AC-02.1–02.12). Thứ tự khóa: mục chờ → slot → lời mời.
+ * Mục chờ khóa trước tiên để hai lần chấp nhận đồng thời của cùng mục chờ được tuần tự hóa;
+ * nếu khóa slot trước sẽ deadlock (ghi sự kiện cho slot kia cần KEY SHARE qua FK) — CR-01.
  * Nhánh "slot không còn trống" phải commit việc rút lời mời rồi mới báo 409, nên
  * lỗi nghiệp vụ được trả về dưới dạng giá trị thay vì throw bên trong giao dịch.
  */
@@ -152,10 +154,16 @@ async function accept({ offerId, patientId, type }) {
   let outcome;
   try {
     outcome = await withTransaction(async (client) => {
+      const entryStatus = await waitlistRepository.lockStatus(client, offer.waitlistEntryId);
       const slot = await slotRepository.findForUpdate(client, offer.slotId);
       const locked = await offerRepository.lockById(client, offer.id);
 
       if (locked.status !== "pending") return { status: 409, message: "Lời mời đã được xử lý" }; // AC-02.2, 02.3
+      if (entryStatus !== "waiting") {
+        // AC-02.12 / DA-03: mục chờ đã được đáp ứng bằng lời mời khác.
+        await offerRepository.markWithdrawn(client, offer.id);
+        return { status: 409, message: "Lời mời đã được xử lý" };
+      }
       // AC-02.4: accept không tự đổi trạng thái; sweeper là chủ sở hữu duy nhất của chuyển "expired".
       if (!locked.notExpired) return { status: 409, message: "Lời mời đã hết hạn" };
       if (!slot || slot.status !== "available") {
@@ -174,7 +182,16 @@ async function accept({ offerId, patientId, type }) {
       });
       await offerRepository.markAccepted(client, offer.id, appointment.id);
       await waitlistRepository.markFulfilled(client, locked.waitlistEntryId); // DA-03, AC-02.11
-      return { appointmentId: appointment.id };
+      // AC-02.12 / CR-01: rút lời mời khác của cùng mục chờ và trả slot đó cho người kế tiếp.
+      const releasedSlots = await offerRepository.withdrawOtherPendingForEntry(
+        client,
+        locked.waitlistEntryId,
+        offer.id,
+      );
+      for (const slotId of releasedSlots) {
+        await slotReleaseRepository.create(client, slotId, "withdrawn");
+      }
+      return { appointmentId: appointment.id, releasedSlots: releasedSlots.length };
     });
   } catch (error) {
     // AC-02.10: unique index one_active_appointment_per_slot là lớp phòng thủ cuối;
@@ -184,6 +201,7 @@ async function accept({ offerId, patientId, type }) {
   }
 
   if (outcome.status) throw httpError(outcome.status, outcome.message);
+  if (outcome.releasedSlots > 0) kick(); // mời người kế tiếp cho slot vừa được trả lại
   return appointmentRepository.findDetailedById(outcome.appointmentId);
 }
 

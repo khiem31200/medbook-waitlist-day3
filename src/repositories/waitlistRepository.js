@@ -14,7 +14,8 @@ function entrySelect(where = "") {
       d.name as "doctorName",
       w.priority,
       w.status,
-      to_char(w.created_at, 'YYYY-MM-DD HH24:MI:SS') as "createdAt"
+      -- CR-02: ISO-8601 UTC; UI định dạng theo giờ địa phương (HT-GAP-23)
+      to_char(w.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "createdAt"
     from waitlist_entries w
     join patients p on p.id = w.patient_id
     join specializations sp on sp.id = w.specialization_id
@@ -89,6 +90,11 @@ async function findBestCandidate(client, slot) {
   return result.rows[0] || null;
 }
 
+async function lockStatus(client, id) {
+  const result = await client.query("select status from waitlist_entries where id = $1 for no key update", [id]);
+  return result.rows[0] ? result.rows[0].status : null;
+}
+
 async function markFulfilled(client, id) {
   await client.query(
     "update waitlist_entries set status = 'fulfilled' where id = $1 and status = 'waiting'",
@@ -96,4 +102,11 @@ async function markFulfilled(client, id) {
   );
 }
 
-module.exports = { create, findDetailedById, listForStaff, findBestCandidate, markFulfilled };
+module.exports = {
+  create,
+  findDetailedById,
+  listForStaff,
+  findBestCandidate,
+  lockStatus,
+  markFulfilled,
+};

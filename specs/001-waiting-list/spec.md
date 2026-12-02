@@ -69,6 +69,7 @@ Nhân viên thêm bệnh nhân vào danh sách chờ (chuyên khoa, bác sĩ tù
 | AC-02.9 | Mã lời mời không tồn tại / không phải số; `type` lạ | Chấp nhận | 404 / 400, tiếng Việt, không lộ SQL |
 | AC-02.10 | Lỗi xảy ra giữa chừng — fixture: S `available` nhưng đã có lịch hoạt động của người khác (dữ liệu lệch dựng bằng SQL) nên lệnh tạo lịch vi phạm unique index | Chấp nhận | 409, không 500; giao dịch rollback: lời mời vẫn `pending`, S vẫn `available`, không có lịch mới của P |
 | AC-02.11 | P đã chấp nhận (mục chờ `fulfilled`) | Slot phù hợp khác trống | P không được mời nữa |
+| AC-02.12 *(bổ sung sau review CR-01)* | P giữ 2 lời mời `pending` không trùng giờ (A, B) cho cùng một mục chờ (DA-07) | P chấp nhận A; rồi chấp nhận B (kể cả gửi đồng thời) | Đúng 1 lịch hẹn; lời mời B `withdrawn`; B nhận 409; slot B được mời người kế tiếp (sự kiện `withdrawn`) |
 
 ### User Story 2 — Từ chối / hết hạn và chuyển lượt (Priority: P2)
 
@@ -123,7 +124,7 @@ Gộp US-08, US-09: nhân viên xem danh sách chờ, các lời mời và kết
 - **FR-007** Thứ tự chọn: ưu tiên giảm dần → `createdAt` tăng dần → `id` tăng dần (BR-03, AS-05).
 - **FR-008** Mỗi slot tối đa **một** lời mời `pending`; mỗi cặp (slot, mục chờ) tối đa **một** lời mời — unique index.
 - **FR-009** Lời mời hết hạn sau `OFFER_TTL_MINUTES` (mặc định 15), tính bằng `now()` của DB; chấp nhận hợp lệ khi `expires_at > now()` (DA-11).
-- **FR-010** Chấp nhận PHẢI trong một giao dịch khóa slot: tạo lịch `booked`, slot `booked`, lời mời `accepted`, mục chờ `fulfilled`.
+- **FR-010** Chấp nhận PHẢI trong một giao dịch khóa mục chờ → slot → lời mời: tạo lịch `booked`, slot `booked`, lời mời `accepted`, mục chờ `fulfilled`, **rút mọi lời mời `pending` khác của cùng mục chờ và ghi sự kiện `withdrawn` cho slot của chúng**. Mục chờ không còn `waiting` ⇒ lời mời bị rút, 409 (AC-02.12, DA-03).
 - **FR-011** "Trùng giờ" = cùng ngày và `start < other_end AND end > other_start` (khoảng nửa mở); liền kề không trùng (Q10).
 - **FR-012** Từ chối / hết hạn ⇒ ghi sự kiện mới (`declined`/`expired`) để mời người kế tiếp.
 - **FR-013** Sweeper định kỳ (`OFFER_SWEEP_INTERVAL_SECONDS`, mặc định 15): hết hạn lời mời quá hạn, rút lời mời có slot không còn trống, xử lý sự kiện tồn đọng; không chạy chồng; chỉ khởi động khi chạy server (không trong test).

@@ -62,7 +62,7 @@ tests/waitlist.test.js                NEW
 4. **decline**: giao dịch: khóa lời mời → chủ? `pending`? → `declined` + sự kiện `declined` → commit → kick.
 5. **Sweeper** (`runCycle`): `expireDue` (một câu `update … returning` + insert sự kiện `expired`) → `withdrawStale` → `processReleases`.
 
-**Thứ tự khóa** (tránh deadlock): slot → offer → waitlist entry. Sự kiện khóa trước slot chỉ trong Engine (accept/decline không khóa sự kiện).
+**Thứ tự khóa** (tránh deadlock): luồng `accept` khóa **waitlist entry (`for no key update`) → slot → offer**; các luồng khác: sự kiện (chỉ Engine) → slot → offer. *(Sửa sau review CR-01: test đồng thời AC-02.12 phát hiện deadlock khi khóa slot trước — lệnh ghi sự kiện cho slot thứ hai cần khóa KEY SHARE (FK) trên slot mà giao dịch kia đang giữ `for update`. Khóa mục chờ trước tuần tự hóa hai lần chấp nhận của cùng mục chờ; `no key update` không chặn insert có FK tới mục chờ của Engine.)* Sự kiện khóa trước slot chỉ trong Engine (accept/decline không khóa sự kiện).
 
 ## Test strategy
 

@@ -101,11 +101,17 @@ async function migrate() {
     create table if not exists slot_release_events (
       id serial primary key,
       slot_id integer not null references slots(id),
-      reason varchar(12) not null check (reason in ('cancel', 'reopen', 'declined', 'expired')),
+      reason varchar(12) not null
+        check (reason in ('cancel', 'reopen', 'declined', 'expired', 'withdrawn')),
       created_at timestamptz not null default now(),
       processed_at timestamptz,
       outcome varchar(16) check (outcome in ('offered', 'no_candidate', 'skipped'))
     );
+
+    -- CR-01 / AC-02.12: thêm lý do 'withdrawn' cho DB đã tạo bảng trước đó (idempotent)
+    alter table slot_release_events drop constraint if exists slot_release_events_reason_check;
+    alter table slot_release_events add constraint slot_release_events_reason_check
+      check (reason in ('cancel', 'reopen', 'declined', 'expired', 'withdrawn'));
 
     create index if not exists slot_release_pending_idx
       on slot_release_events(id) where processed_at is null;

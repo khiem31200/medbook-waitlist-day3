@@ -43,7 +43,8 @@ async function create(client, { slotId, entryId, patientId, ttlMinutes }) {
 
 async function findById(id) {
   const rows = await query(
-    `select id, slot_id as "slotId", patient_id as "patientId", status from slot_offers where id = $1`,
+    `select id, slot_id as "slotId", waitlist_entry_id as "waitlistEntryId", patient_id as "patientId", status
+     from slot_offers where id = $1`,
     [id],
   );
   return rows[0] || null;
@@ -101,6 +102,17 @@ async function markWithdrawn(client, id) {
   return result.rows[0] || null;
 }
 
+// CR-01 / AC-02.12: rút các lời mời đang chờ khác của cùng mục chờ; trả về slot cần mời lại.
+async function withdrawOtherPendingForEntry(client, entryId, exceptOfferId) {
+  const result = await client.query(
+    `update slot_offers set status = 'withdrawn', responded_at = now()
+     where waitlist_entry_id = $1 and id <> $2 and status = 'pending'
+     returning slot_id as "slotId"`,
+    [entryId, exceptOfferId],
+  );
+  return result.rows.map((row) => row.slotId);
+}
+
 // AC-07.2: hết hạn + ghi sự kiện 'expired' trong cùng một câu lệnh (nguyên tử).
 async function expireDueWithEvents() {
   const rows = await query(
@@ -152,6 +164,7 @@ module.exports = {
   markAccepted,
   markDeclined,
   markWithdrawn,
+  withdrawOtherPendingForEntry,
   expireDueWithEvents,
   withdrawStale,
   listByPatient,
