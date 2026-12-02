@@ -50,3 +50,43 @@ npm run lint → 0 lỗi
 - Ghi chú: ______________________________________________
 
 **Commit:** `feat(waitlist): batch 1`
+
+---
+
+## Batch 2 — Kích hoạt sau commit, chấp nhận/từ chối, xung đột, tranh chấp
+
+**Task hoàn thành:** T013 (phần còn lại: AC-01.1, 01.10, 01.15, 01.16), T014, T017–T021, T023, T028, T031; T027 một phần (AC-07.1, 07.3, 07.4, 07.9–07.11).
+
+### AI đã sinh
+| Tệp | Thay đổi |
+|---|---|
+| `src/services/appointmentService.js` | `cancelAppointment`: thêm 1 lệnh `slotReleaseRepository.create(client, slot_id, 'cancel')` **trong** giao dịch, trước `commit`; kết quả trả về không đổi |
+| `src/services/slotService.js` | `updateSlot` chuyển vào giao dịch: khóa slot (`findForUpdate`) → kiểm tra lịch hoạt động bằng `client` → `updateSlotTx` → `booked → available` ghi sự kiện `reopen`. Giữ nguyên 3 thông báo lỗi cũ (vá HT-GAP-10) |
+| `src/routes/appointments.routes.js`, `doctors.routes.js` | `offerService.kick()` **sau** `res.json` — không đổi response; `PUT /slots/:id` vẫn giữ `...req.body` (HT-GAP-07, Nguyên tắc I) |
+| `src/services/offerService.js` | `accept` (khóa slot → lời mời; nhánh lỗi nghiệp vụ trả về giá trị để commit việc `withdrawn`; `23505` ⇒ 409), `decline` (+ sự kiện `declined`), `listMyOffers` (ẩn ưu tiên) |
+| `src/routes/offers.routes.js` *(mới)*, `server.js` | `GET /api/my-offers`, `POST /api/offers/:id/accept`, `POST /api/offers/:id/decline` (+ kick) |
+| `tests/waitlist.test.js` | +22 test: AC-01.1, 01.10, 01.15, 01.16, AC-02.1–02.11, AC-08.5, AC-07.1, 07.3, 07.4, 07.9–07.11 |
+
+### Lập trình viên phát hiện khi review
+| # | Phát hiện | Loại | Yêu cầu đổi & lý do |
+|---|---|---|---|
+| R4 | Nếu `accept` `throw` lỗi 409 ngay trong giao dịch khi slot không còn trống thì `withTransaction` sẽ **rollback** luôn việc đánh dấu `withdrawn` ⇒ AC-02.5 không đạt | Logic nghiệp vụ | Nhánh lỗi nghiệp vụ trả về `{ status, message }`, commit, rồi mới throw ngoài giao dịch |
+| R5 | `slotService.updateSlot` cũ (2 lệnh rời) không thể ghi sự kiện `reopen` nguyên tử | Thiết kế / đồng thời | Chuyển vào giao dịch có khóa dòng — đúng Nguyên tắc V; xác nhận 4 test cũ về slot vẫn xanh (Nguyên tắc I) |
+| R6 | `decline`/`cancel`/`PUT slot` kick Engine chạy nền; nếu test không chờ thì giao dịch của kick có thể chạy chồng với bước kiểm tra kế tiếp | Thiết kế test | Mọi test gọi các luồng này đều `await offerService.idle()` trước khi khẳng định; `beforeEach` cũng chờ `idle()` trước khi reset |
+| R7 | AC-02.7 chỉ chạy 1 vòng có thể "xanh may mắn" | Thiết kế test đồng thời | Lặp 5 vòng, mỗi vòng reset dữ liệu; khẳng định không có 500 và đúng 1 thành công |
+
+### Lỗi gặp phải
+- Không có test đỏ ở đợt này. Chạy 3 lần liên tiếp để kiểm tra test đồng thời không chập chờn: 3/3 lần `pass 53 · fail 0`.
+
+### Kết quả
+```text
+npm test   → tests 53 · pass 53 · fail 0   (14 cũ + 39 mới)
+npm run lint → 0 lỗi
+```
+
+### Developer decisions (👤)
+- [ ] Chấp nhận `PUT /slots/:id` luôn kick Engine (kể cả khi không mở lại) — chi phí 1 truy vấn rỗng
+- [ ] Chấp nhận lời mời giữ `pending` khi bệnh nhân bị trùng giờ (AC-02.6)
+- Ghi chú: ______________________________________________
+
+**Commit:** `feat(waitlist): batch 2`

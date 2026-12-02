@@ -356,3 +356,346 @@ test("AC-01.14 ứng viên đang có lời mời pending trùng giờ ⇒ không
   await offerService.processReleases();
   assert.equal((await pendingOffer(slotB)).patient_id, 2);
 });
+
+/* ═════════════════════  Helper cho luồng phản hồi  ═════════════════════ */
+
+/** Tạo slot tương lai, đưa các bệnh nhân vào danh sách chờ (ưu tiên giảm dần), mời người đầu. */
+async function makeOffer(patientIds = [1], slotOptions = {}) {
+  const slot = await createSlot(slotOptions);
+  const priorities = ["urgent", "high", "normal"];
+  for (let i = 0; i < patientIds.length; i += 1) {
+    await addWaiting(patientIds[i], { priority: priorities[Math.min(i, 2)] });
+  }
+  await release(slot);
+  await offerService.processReleases();
+  const offer = await pendingOffer(slot);
+  assert.equal(offer.patient_id, patientIds[0]);
+  return { slot, offerId: offer.id };
+}
+
+async function accept(patientId, offerId, payload = {}) {
+  return post(`/api/offers/${offerId}/accept`, USER_OF_PATIENT[patientId], payload);
+}
+
+async function decline(patientId, offerId) {
+  return post(`/api/offers/${offerId}/decline`, USER_OF_PATIENT[patientId], {});
+}
+
+async function offerStatus(offerId) {
+  const { rows } = await pool.query("select status from slot_offers where id = $1", [offerId]);
+  return rows[0].status;
+}
+
+async function slotStatus(slotId) {
+  const { rows } = await pool.query("select status from slots where id = $1", [slotId]);
+  return rows[0].status;
+}
+
+async function activeAppointments(slotId) {
+  const { rows } = await pool.query(
+    "select patient_id from appointments where slot_id = $1 and status in ('booked', 'confirmed')",
+    [slotId],
+  );
+  return rows;
+}
+
+/* ═════════════════════  US-01 — kích hoạt qua luồng cũ  ═════════════════════ */
+
+test("AC-01.1 hủy lịch ⇒ đúng một lời mời cho người chờ duy nhất, xem được bác sĩ/ngày/giờ/hạn", async () => {
+  const slot = await createSlot();
+  const appointmentId = await book(2, slot);
+  await addWaiting(1, { priority: "urgent" });
+
+  const cancel = await post(`/api/appointments/${appointmentId}/cancel`, USER_OF_PATIENT[2]);
+  assert.equal(cancel.response.status, 200);
+  assert.equal(cancel.body.data.status, "cancelled");
+  await offerService.idle();
+
+  const offers = await offersFor(slot);
+  assert.equal(offers.length, 1);
+  assert.equal(offers[0].patient_id, 1);
+  assert.equal(offers[0].status, "pending");
+
+  const mine = await request("/api/my-offers", { headers: headers(USER_OF_PATIENT[1]) });
+  assert.equal(mine.response.status, 200);
+  const card = mine.body.data[0];
+  assert.equal(card.slot.doctorName, "BS. Phạm Mạnh Hùng");
+  assert.equal(card.slot.date, FUTURE);
+  assert.equal(card.slot.startTime, "08:30");
+  assert.ok(Date.parse(card.expiresAt) > Date.parse(card.serverNow));
+});
+
+test("AC-01.10 hủy lịch không tồn tại ⇒ 404 như cũ, không có sự kiện/lời mời", async () => {
+  await addWaiting(1, { priority: "urgent" });
+  const { response, body } = await post("/api/appointments/9999/cancel", STAFF);
+  assert.equal(response.status, 404);
+  assert.equal(body.error, "Không tìm thấy lịch hẹn");
+  await offerService.idle();
+  const { rows } = await pool.query("select count(*)::int as n from slot_release_events");
+  assert.equal(rows[0].n, 0);
+});
+
+test("AC-01.15 nhân viên mở lại slot đã chặn (booked → available) ⇒ sự kiện reopen và lời mời", async () => {
+  const slot = await createSlot();
+  await addWaiting(1, { priority: "urgent" });
+  const block = await request(`/api/slots/${slot}`, {
+    method: "PUT",
+    headers: headers(STAFF),
+    body: JSON.stringify({ status: "booked" }),
+  });
+  assert.equal(block.response.status, 200);
+  const reopen = await request(`/api/slots/${slot}`, {
+    method: "PUT",
+    headers: headers(STAFF),
+    body: JSON.stringify({ status: "available" }),
+  });
+  assert.equal(reopen.response.status, 200);
+  assert.equal(reopen.body.data.status, "available");
+  await offerService.idle();
+
+  const { rows } = await pool.query("select reason, outcome from slot_release_events where slot_id = $1", [slot]);
+  assert.deepEqual(rows, [{ reason: "reopen", outcome: "offered" }]);
+  assert.equal((await pendingOffer(slot)).patient_id, 1);
+});
+
+test("AC-01.16 Engine tắt ⇒ hủy lịch như cũ, sự kiện được ghi nhưng không có lời mời", async () => {
+  process.env.OFFER_ENGINE_ENABLED = "false";
+  const slot = await createSlot();
+  const appointmentId = await book(2, slot);
+  await addWaiting(1, { priority: "urgent" });
+
+  const cancel = await post(`/api/appointments/${appointmentId}/cancel`, USER_OF_PATIENT[2]);
+  assert.equal(cancel.response.status, 200);
+  assert.equal(cancel.body.data.status, "cancelled");
+  await offerService.idle();
+  await offerService.processReleases();
+
+  const { rows } = await pool.query("select reason, processed_at from slot_release_events where slot_id = $1", [slot]);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].reason, "cancel");
+  assert.equal(rows[0].processed_at, null);
+  assert.equal((await offersFor(slot)).length, 0);
+});
+
+/* ═════════════════════  US-02 — chấp nhận  ═════════════════════ */
+
+test("AC-02.1 chấp nhận lời mời còn hạn ⇒ lịch booked, slot booked, lời mời accepted, mục chờ fulfilled", async () => {
+  const { slot, offerId } = await makeOffer([1]);
+  const { response, body } = await accept(1, offerId, { type: "online" });
+  assert.equal(response.status, 200);
+  assert.equal(body.data.slotId, slot);
+  assert.equal(body.data.patientId, 1);
+  assert.equal(body.data.status, "booked");
+  assert.equal(body.data.type, "online");
+
+  assert.equal(await slotStatus(slot), "booked");
+  const { rows } = await pool.query("select status, appointment_id from slot_offers where id = $1", [offerId]);
+  assert.equal(rows[0].status, "accepted");
+  assert.equal(rows[0].appointment_id, body.data.id);
+  const entry = await pool.query("select status from waitlist_entries where patient_id = 1");
+  assert.equal(entry.rows[0].status, "fulfilled");
+});
+
+test("AC-02.2 chấp nhận lần hai ⇒ 409, không có lịch thứ hai (mặc định in_person ở lần đầu)", async () => {
+  const { slot, offerId } = await makeOffer([1]);
+  const first = await accept(1, offerId);
+  assert.equal(first.response.status, 200);
+  assert.equal(first.body.data.type, "in_person");
+  const second = await accept(1, offerId);
+  assert.equal(second.response.status, 409);
+  assert.equal(second.body.error, "Lời mời đã được xử lý");
+  assert.equal((await activeAppointments(slot)).length, 1);
+});
+
+test("AC-02.3 chấp nhận lời mời đã từ chối ⇒ 409, không tạo lịch", async () => {
+  const { slot, offerId } = await makeOffer([1]);
+  assert.equal((await decline(1, offerId)).response.status, 200);
+  await offerService.idle();
+  const { response, body } = await accept(1, offerId);
+  assert.equal(response.status, 409);
+  assert.equal(body.error, "Lời mời đã được xử lý");
+  assert.equal((await activeAppointments(slot)).length, 0);
+});
+
+test("AC-02.4 chấp nhận khi đã quá hạn ⇒ 409 hết hạn, không tạo lịch, trạng thái lời mời không đổi bởi accept", async () => {
+  const { slot, offerId } = await makeOffer([1]);
+  await pool.query("update slot_offers set expires_at = now() - interval '1 second' where id = $1", [offerId]);
+  const { response, body } = await accept(1, offerId);
+  assert.equal(response.status, 409);
+  assert.equal(body.error, "Lời mời đã hết hạn");
+  assert.equal((await activeAppointments(slot)).length, 0);
+  assert.equal(await offerStatus(offerId), "pending");
+});
+
+test("AC-02.5 slot đã bị người khác đặt ⇒ 409 không còn trống, lời mời withdrawn, lịch hiện có giữ nguyên", async () => {
+  const { slot, offerId } = await makeOffer([1]);
+  await book(2, slot);
+  const { response, body } = await accept(1, offerId);
+  assert.equal(response.status, 409);
+  assert.equal(body.error, "Khung giờ không còn trống");
+  assert.equal(await offerStatus(offerId), "withdrawn");
+  assert.deepEqual(await activeAppointments(slot), [{ patient_id: 2 }]);
+});
+
+test("AC-02.6 bệnh nhân đã có lịch trùng giờ ⇒ 409, không tạo lịch, lời mời vẫn pending", async () => {
+  const { slot, offerId } = await makeOffer([1]);
+  const other = await createSlot({ doctorId: 4, startTime: "08:45", endTime: "09:15" });
+  await book(1, other);
+  const { response, body } = await accept(1, offerId);
+  assert.equal(response.status, 409);
+  assert.equal(body.error, "Bạn đã có lịch hẹn trùng giờ");
+  assert.equal((await activeAppointments(slot)).length, 0);
+  assert.equal(await offerStatus(offerId), "pending");
+});
+
+test("AC-02.7 chấp nhận và đặt trực tiếp đồng thời ⇒ đúng một thành công, một lịch hoạt động, không 500", async () => {
+  for (let round = 0; round < 5; round += 1) {
+    await offerService.idle();
+    await migrateAndSeed({ reset: true });
+    const { slot, offerId } = await makeOffer([1]);
+    const [acceptResult, bookResult] = await Promise.all([
+      accept(1, offerId),
+      post("/api/appointments", USER_OF_PATIENT[2], { slotId: slot }),
+    ]);
+    const statuses = [acceptResult.response.status, bookResult.response.status];
+    assert.ok(!statuses.includes(500), `round ${round}: ${statuses}`);
+    const successes = statuses.filter((status) => status === 200 || status === 201);
+    assert.equal(successes.length, 1, `round ${round}: ${statuses}`);
+    assert.equal((await activeAppointments(slot)).length, 1);
+  }
+});
+
+test("AC-02.8 bệnh nhân khác chấp nhận lời mời không phải của mình ⇒ 403, dữ liệu không đổi", async () => {
+  const { slot, offerId } = await makeOffer([1]);
+  const { response, body } = await accept(2, offerId);
+  assert.equal(response.status, 403);
+  assert.equal(body.error, "Không đủ quyền");
+  assert.equal(await offerStatus(offerId), "pending");
+  assert.equal(await slotStatus(slot), "available");
+});
+
+test("AC-02.9 mã lời mời sai/không tồn tại, hình thức khám lạ ⇒ lỗi tiếng Việt, không lộ SQL", async () => {
+  const { offerId } = await makeOffer([1]);
+  const notNumber = await post("/api/offers/abc/accept", USER_OF_PATIENT[1]);
+  assert.equal(notNumber.response.status, 400);
+  assert.equal(notNumber.body.error, "Mã lời mời không hợp lệ");
+
+  const missing = await post("/api/offers/99999/accept", USER_OF_PATIENT[1]);
+  assert.equal(missing.response.status, 404);
+  assert.equal(missing.body.error, "Không tìm thấy lời mời");
+
+  const badType = await accept(1, offerId, { type: "vip" });
+  assert.equal(badType.response.status, 400);
+  assert.equal(badType.body.error, "Hình thức khám không hợp lệ");
+  assert.equal(await offerStatus(offerId), "pending");
+});
+
+test("AC-02.10 lỗi giữa giao dịch (dữ liệu lệch ⇒ vi phạm unique index) ⇒ 409, rollback toàn bộ", async () => {
+  const { slot, offerId } = await makeOffer([1]);
+  // Fixture dữ liệu lệch: slot vẫn 'available' nhưng đã có lịch hoạt động của bệnh nhân 3.
+  await pool.query("insert into appointments (patient_id, slot_id, status) values (3, $1, 'booked')", [slot]);
+  const { response, body } = await accept(1, offerId);
+  assert.equal(response.status, 409);
+  assert.equal(body.error, "Khung giờ đã được đặt");
+  assert.equal(await offerStatus(offerId), "pending");
+  assert.equal(await slotStatus(slot), "available");
+  assert.deepEqual(await activeAppointments(slot), [{ patient_id: 3 }]);
+});
+
+test("AC-02.11 bệnh nhân đã chấp nhận (mục chờ fulfilled) ⇒ không được mời slot khác", async () => {
+  const { offerId } = await makeOffer([1]);
+  assert.equal((await accept(1, offerId)).response.status, 200);
+  const other = await createSlot({ startTime: "14:00", endTime: "14:30" });
+  await release(other);
+  await offerService.processReleases();
+  assert.equal((await offersFor(other)).length, 0);
+  assert.equal(await lastOutcome(other), "no_candidate");
+});
+
+test("AC-08.5 bệnh nhân chỉ thấy lời mời của mình, không thấy mức ưu tiên/vị trí, có serverNow", async () => {
+  await makeOffer([1]);
+  const mine = await request("/api/my-offers", { headers: headers(USER_OF_PATIENT[1]) });
+  assert.equal(mine.response.status, 200);
+  assert.equal(mine.body.data.length, 1);
+  const card = mine.body.data[0];
+  assert.equal(card.priority, undefined);
+  assert.equal(card.position, undefined);
+  assert.equal(card.waitlistEntryId, undefined);
+  assert.ok(card.serverNow);
+  assert.ok(card.expiresAt);
+
+  const others = await request("/api/my-offers", { headers: headers(USER_OF_PATIENT[2]) });
+  assert.deepEqual(others.body.data, []);
+
+  const staff = await request("/api/my-offers", { headers: headers(STAFF) });
+  assert.equal(staff.response.status, 403);
+});
+
+/* ═════════════════════  US-07 — từ chối & chuyển lượt  ═════════════════════ */
+
+test("AC-07.1 từ chối ⇒ lời mời declined, người kế tiếp nhận lời mời mới hạn X phút", async () => {
+  const { slot, offerId } = await makeOffer([1, 2]);
+  const { response, body } = await decline(1, offerId);
+  assert.equal(response.status, 200);
+  assert.equal(body.data.status, "declined");
+  await offerService.idle();
+
+  const next = await pendingOffer(slot);
+  assert.equal(next.patient_id, 2);
+  const { rows } = await pool.query(
+    "select expires_at > now() + interval '14 minutes' as fresh from slot_offers where id = $1",
+    [next.id],
+  );
+  assert.equal(rows[0].fresh, true);
+});
+
+test("AC-07.3 người kế tiếp có lịch trùng giờ ⇒ bỏ qua, người sau nữa được mời", async () => {
+  const { slot, offerId } = await makeOffer([1, 2, 3]);
+  const other = await createSlot({ doctorId: 4, startTime: "08:30", endTime: "09:00" });
+  await book(2, other);
+  await decline(1, offerId);
+  await offerService.idle();
+  assert.equal((await pendingOffer(slot)).patient_id, 3);
+});
+
+test("AC-07.4 ứng viên cuối từ chối ⇒ không còn lời mời, slot available, đặt trực tiếp được", async () => {
+  const { slot, offerId } = await makeOffer([1]);
+  await decline(1, offerId);
+  await offerService.idle();
+  assert.equal(await pendingOffer(slot), null);
+  assert.equal(await lastOutcome(slot), "no_candidate");
+  assert.equal(await slotStatus(slot), "available");
+  const direct = await post("/api/appointments", USER_OF_PATIENT[2], { slotId: slot });
+  assert.equal(direct.response.status, 201);
+});
+
+test("AC-07.9 người đã từ chối slot S vẫn được xét cho slot phù hợp khác", async () => {
+  const { offerId } = await makeOffer([1]);
+  await decline(1, offerId);
+  await offerService.idle();
+  const other = await createSlot({ startTime: "10:00", endTime: "10:30" });
+  await release(other);
+  await offerService.processReleases();
+  assert.equal((await pendingOffer(other)).patient_id, 1);
+});
+
+test("AC-07.10 bệnh nhân khác từ chối lời mời không phải của mình ⇒ 403, không chuyển lượt", async () => {
+  const { slot, offerId } = await makeOffer([1, 2]);
+  const { response, body } = await decline(2, offerId);
+  assert.equal(response.status, 403);
+  assert.equal(body.error, "Không đủ quyền");
+  await offerService.idle();
+  assert.equal(await offerStatus(offerId), "pending");
+  assert.equal((await offersFor(slot)).length, 1);
+});
+
+test("AC-07.11 từ chối lời mời đã xử lý ⇒ 409, trạng thái không đổi, không tạo lời mời mới", async () => {
+  const { slot, offerId } = await makeOffer([1, 2]);
+  assert.equal((await accept(1, offerId)).response.status, 200);
+  const { response, body } = await decline(1, offerId);
+  assert.equal(response.status, 409);
+  assert.equal(body.error, "Lời mời đã được xử lý");
+  await offerService.idle();
+  assert.equal(await offerStatus(offerId), "accepted");
+  assert.equal((await offersFor(slot)).length, 1);
+});

@@ -1,6 +1,7 @@
 const { getClient } = require("../db/pool");
 const appointmentRepository = require("../repositories/appointmentRepository");
 const slotRepository = require("../repositories/slotRepository");
+const slotReleaseRepository = require("../repositories/slotReleaseRepository");
 const { toInt, required } = require("../utils/validate");
 const { httpError } = require("../errors");
 
@@ -68,6 +69,8 @@ async function cancelAppointment({ appointmentId, user }) {
 
     await appointmentRepository.updateStatus(client, id, "cancelled");
     await slotRepository.updateStatus(client, appointment.slot_id, "available");
+    // FR-003 / AS-01: ghi sự kiện "slot trống" trong cùng giao dịch hủy (outbox).
+    await slotReleaseRepository.create(client, appointment.slot_id, "cancel");
     await client.query("commit");
   } catch (error) {
     await client.query("rollback");

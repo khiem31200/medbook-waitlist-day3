@@ -2,6 +2,7 @@ const express = require("express");
 const doctorRepository = require("../repositories/doctorRepository");
 const slotRepository = require("../repositories/slotRepository");
 const slotService = require("../services/slotService");
+const offerService = require("../services/offerService");
 const { demoAuth } = require("../middleware/demoAuth");
 const { requireRole } = require("../middleware/requireRole");
 const { toInt } = require("../utils/validate");
@@ -66,6 +67,8 @@ router.post("/slots", demoAuth, requireRole("staff"), async (req, res, next) => 
 router.put("/slots/:id", demoAuth, requireRole("staff"), async (req, res, next) => {
   try {
     res.json({ data: await slotService.updateSlot({ id: req.params.id, ...req.body }) });
+    // FR-004: mở lại slot có thể sinh sự kiện "reopen" ⇒ chạy Engine sau response.
+    offerService.kick();
   } catch (error) {
     next(error);
   }

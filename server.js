@@ -7,6 +7,7 @@ const authRoutes = require("./src/routes/auth.routes");
 const doctorRoutes = require("./src/routes/doctors.routes");
 const appointmentRoutes = require("./src/routes/appointments.routes");
 const waitlistRoutes = require("./src/routes/waitlist.routes");
+const offerRoutes = require("./src/routes/offers.routes");
 
 const PORT = Number(process.env.PORT || 4300);
 
@@ -28,6 +29,7 @@ app.use("/api", authRoutes);
 app.use("/api", doctorRoutes);
 app.use("/api", appointmentRoutes);
 app.use("/api", waitlistRoutes);
+app.use("/api", offerRoutes);
 
 app.use("/api", (req, res) => {
   res.status(404).json({ error: "Không tìm thấy API" });

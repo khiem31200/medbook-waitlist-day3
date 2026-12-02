@@ -1,5 +1,6 @@
 const express = require("express");
 const appointmentService = require("../services/appointmentService");
+const offerService = require("../services/offerService");
 const { demoAuth } = require("../middleware/demoAuth");
 const { requireRole } = require("../middleware/requireRole");
 
@@ -50,6 +51,8 @@ router.post("/appointments/:id/cancel", demoAuth, async (req, res, next) => {
         user: req.user,
       }),
     });
+    // FR-004: chạy Offer Engine sau khi trả response; lỗi đã được nuốt trong kick().
+    offerService.kick();
   } catch (error) {
     next(error);
   }

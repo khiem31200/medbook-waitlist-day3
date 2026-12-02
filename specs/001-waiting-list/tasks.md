@@ -27,19 +27,19 @@
 
 ### Tests US1 (viết trước, phải đỏ trước khi code)
 - [X] T012 [P] [US1] Test AC-06.1…06.5 (thêm mục chờ, validate, 403, **đồng thời** AC-06.4) — `tests/waitlist.test.js`
-- [ ] T013 [P] [US1] *(Đợt 1 xong phần chọn ứng viên: 01.2–01.9, 01.11–01.14)* Test AC-01.1…01.15 (chọn ứng viên, thứ tự, trùng giờ, liền kề, lead time, không mời lại, reopen) — `tests/waitlist.test.js`
-- [ ] T014 [P] [US1] Test AC-02.1…02.11 (chấp nhận, idempotent, hết hạn, slot mất, trùng giờ, sở hữu, input sai, rollback bằng fixture dữ liệu lệch AC-02.10, **đồng thời** AC-02.7) + AC-08.5 + AC-01.16 (Engine tắt) — `tests/waitlist.test.js`
+- [X] T013 [P] [US1] *(Đợt 1 xong phần chọn ứng viên: 01.2–01.9, 01.11–01.14)* Test AC-01.1…01.15 (chọn ứng viên, thứ tự, trùng giờ, liền kề, lead time, không mời lại, reopen) — `tests/waitlist.test.js`
+- [X] T014 [P] [US1] Test AC-02.1…02.11 (chấp nhận, idempotent, hết hạn, slot mất, trùng giờ, sở hữu, input sai, rollback bằng fixture dữ liệu lệch AC-02.10, **đồng thời** AC-02.7) + AC-08.5 + AC-01.16 (Engine tắt) — `tests/waitlist.test.js`
 
 ### Implementation US1
 - [X] T015 [US1] `waitlistService.addEntry` (validate, bác sĩ thuộc chuyên khoa, 23505 ⇒ 409), `listEntries`, `listPatients` — `src/services/waitlistService.js` — (FR-001, FR-002, AC-06.x)
 - [X] T016 [US1] Offer Engine `processReleases()` (vòng lặp: lock sự kiện → lock slot → FR-005 → ứng viên → tạo lời mời → markProcessed), `kick()`, `idle()`; tôn trọng `OFFER_ENGINE_ENABLED` — `src/services/offerService.js` — (BR-01…04, BR-10, AC-01.x)
-- [ ] T017 [US1] Ghi sự kiện `cancel` trong giao dịch `cancelAppointment` (không đổi kết quả trả về) — `src/services/appointmentService.js` — (FR-003, AC-01.1, AC-01.10)
-- [ ] T018 [US1] `updateSlot` chạy trong giao dịch khóa slot; `booked → available` ghi sự kiện `reopen`; thông báo/mã lỗi giữ nguyên — `src/services/slotService.js` — (FR-003, AC-01.15, Nguyên tắc V)
-- [ ] T019 [US1] Kick Engine sau response của cancel và `PUT /slots/:id` (bắt mọi lỗi) — `src/routes/appointments.routes.js`, `src/routes/doctors.routes.js` — (FR-004)
-- [ ] T020 [US1] `offerService.accept({ offerId, patientId, type })`: khóa slot → khóa lời mời → kiểm tra → tạo lịch, slot `booked`, `accepted`, mục chờ `fulfilled`; slot mất ⇒ `withdrawn` + 409 — `src/services/offerService.js` — (FR-010, FR-014, AC-02.x)
-- [ ] T021 [US1] `offerService.listMyOffers(patientId)` (không trả ưu tiên, có `serverNow`) — `src/services/offerService.js` — (AC-08.5)
+- [X] T017 [US1] Ghi sự kiện `cancel` trong giao dịch `cancelAppointment` (không đổi kết quả trả về) — `src/services/appointmentService.js` — (FR-003, AC-01.1, AC-01.10)
+- [X] T018 [US1] `updateSlot` chạy trong giao dịch khóa slot; `booked → available` ghi sự kiện `reopen`; thông báo/mã lỗi giữ nguyên — `src/services/slotService.js` — (FR-003, AC-01.15, Nguyên tắc V)
+- [X] T019 [US1] Kick Engine sau response của cancel và `PUT /slots/:id` (bắt mọi lỗi) — `src/routes/appointments.routes.js`, `src/routes/doctors.routes.js` — (FR-004)
+- [X] T020 [US1] `offerService.accept({ offerId, patientId, type })`: khóa slot → khóa lời mời → kiểm tra → tạo lịch, slot `booked`, `accepted`, mục chờ `fulfilled`; slot mất ⇒ `withdrawn` + 409 — `src/services/offerService.js` — (FR-010, FR-014, AC-02.x)
+- [X] T021 [US1] `offerService.listMyOffers(patientId)` (không trả ưu tiên, có `serverNow`) — `src/services/offerService.js` — (AC-08.5)
 - [X] T022 [US1] Route staff `POST/GET /api/waitlist`, `GET /api/patients` — `src/routes/waitlist.routes.js` — (API-01…03)
-- [ ] T023 [US1] Route patient `GET /api/my-offers`, `POST /api/offers/:id/accept` — `src/routes/offers.routes.js` — (API-04, API-05)
+- [X] T023 [US1] Route patient `GET /api/my-offers`, `POST /api/offers/:id/accept` — `src/routes/offers.routes.js` — (API-04, API-05)
 - [X] T024 [US1] Gắn 2 router mới vào `server.js` — `server.js`
 - [ ] T025 [P] [US1] UI bệnh nhân: thẻ "Lời mời khám" (đếm ngược theo `expiresAt - serverNow`, chọn hình thức, nút Chấp nhận) — `public/index.html`, `public/js/views/offers.js`, `public/js/main.js` — (FR-017)
 - [ ] T026 [P] [US1] UI nhân viên: form thêm vào danh sách chờ + bảng danh sách chờ — `public/index.html`, `public/js/views/waitlist.js`, `public/js/main.js` — (FR-017)
@@ -49,13 +49,13 @@
 ## Phase 4: User Story 2 — Từ chối, hết hạn, chuyển lượt (P2)
 
 ### Tests US2
-- [ ] T027 [P] [US2] Test AC-07.1…07.11 (gồm **đồng thời** AC-07.6 accept vs sweeper, AC-07.7 xử lý song song, AC-07.8 khởi động lại = Engine mới đọc DB) — `tests/waitlist.test.js`
+- [ ] T027 [P] [US2] *(Đợt 2 xong: 07.1, 07.3, 07.4, 07.9–07.11)* Test AC-07.1…07.11 (gồm **đồng thời** AC-07.6 accept vs sweeper, AC-07.7 xử lý song song, AC-07.8 khởi động lại = Engine mới đọc DB) — `tests/waitlist.test.js`
 
 ### Implementation US2
-- [ ] T028 [US2] `offerService.decline({ offerId, patientId })` + sự kiện `declined` — `src/services/offerService.js` — (FR-012, AC-07.1, 07.10, 07.11)
+- [X] T028 [US2] `offerService.decline({ offerId, patientId })` + sự kiện `declined` — `src/services/offerService.js` — (FR-012, AC-07.1, 07.10, 07.11)
 - [ ] T029 [US2] `offerService.expireDue()`, `withdrawStale()`, `runCycle()` — `src/services/offerService.js` — (FR-013, AC-07.2, 07.5)
 - [ ] T030 [US2] `jobs/offerSweeper.js`: `start()/stop()` với `setInterval`, cờ chống chạy chồng, log lỗi không làm sập tiến trình; khởi động trong `server.start()` — `src/jobs/offerSweeper.js`, `server.js` — (FR-013, AC-07.8)
-- [ ] T031 [US2] Route `POST /api/offers/:id/decline` + kick — `src/routes/offers.routes.js` — (API-06)
+- [X] T031 [US2] Route `POST /api/offers/:id/decline` + kick — `src/routes/offers.routes.js` — (API-06)
 - [ ] T032 [US2] UI bệnh nhân: nút Từ chối; hiển thị trạng thái đã xử lý/hết hạn/rút — `public/js/views/offers.js`
 
 ## Phase 5: User Story 3 — Nhân viên theo dõi (P3)
