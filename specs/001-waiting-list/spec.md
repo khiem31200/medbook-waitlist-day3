@@ -52,6 +52,7 @@ Nhân viên thêm bệnh nhân vào danh sách chờ (chuyên khoa, bác sĩ tù
 | AC-01.13 | S vừa trống nhưng đã có người đặt trực tiếp trước khi Engine xử lý | Engine xử lý | Không có lời mời; lịch đã đặt giữ nguyên; sự kiện `skipped` |
 | AC-01.14 | P1 đang có lời mời `pending` cho slot A; slot B trùng giờ A cũng trống | Engine xử lý B | P1 không được mời B (DA-07); người kế tiếp được mời |
 | AC-01.15 | Slot có lịch bị nhân viên mở lại (`PUT /slots/:id` status `available` sau khi hủy) hoặc slot `booked` không lịch được nhân viên mở lại | Mở lại | Sự kiện `reopen` được ghi và xử lý như hủy |
+| AC-01.16 | `OFFER_ENGINE_ENABLED=false`; P chờ Tim mạch | Lịch của S bị hủy | Response hủy như cũ; sự kiện `cancel` được ghi nhưng **chưa xử lý**; không có lời mời (công tắc rollback DA-06) |
 
 **Acceptance Scenarios — chấp nhận (US-02)**
 
@@ -60,13 +61,13 @@ Nhân viên thêm bệnh nhân vào danh sách chờ (chuyên khoa, bác sĩ tù
 | AC-02.1 | P có lời mời còn hạn; S `available` | P chấp nhận (type tùy chọn) | 200; lịch `booked` cho P ở S, type mặc định `in_person`; S `booked`; lời mời `accepted` gắn `appointmentId`; mục chờ `fulfilled` |
 | AC-02.2 | P đã chấp nhận | Chấp nhận lần nữa | 409 "Lời mời đã được xử lý"; không có lịch thứ hai |
 | AC-02.3 | P đã từ chối | Chấp nhận | 409; không tạo lịch |
-| AC-02.4 | `expires_at <= now()` | Chấp nhận | 409 "Lời mời đã hết hạn"; không tạo lịch |
+| AC-02.4 | `expires_at <= now()` | Chấp nhận | 409 "Lời mời đã hết hạn"; không tạo lịch; trạng thái lời mời **không đổi bởi accept** — sweeper là thành phần duy nhất chuyển `expired` |
 | AC-02.5 | Lời mời còn hạn nhưng S đã bị đặt/chặn | Chấp nhận | 409 "Khung giờ không còn trống"; lời mời `withdrawn`; lịch hiện có giữ nguyên |
-| AC-02.6 | P đã có lịch hoạt động giao giờ với S | Chấp nhận | 409 "Bạn đã có lịch hẹn trùng giờ"; không tạo lịch |
+| AC-02.6 | P đã có lịch hoạt động giao giờ với S | Chấp nhận | 409 "Bạn đã có lịch hẹn trùng giờ"; không tạo lịch; lời mời giữ `pending` (không tự chuyển lượt) |
 | AC-02.7 | P có lời mời; bệnh nhân khác đặt trực tiếp S cùng lúc | Hai yêu cầu đồng thời | Đúng 1 thành công; S có đúng 1 lịch hoạt động; không có 500 |
 | AC-02.8 | Lời mời thuộc P1 | P2 chấp nhận | 403 "Không đủ quyền"; không đổi dữ liệu |
 | AC-02.9 | Mã lời mời không tồn tại / không phải số; `type` lạ | Chấp nhận | 404 / 400, tiếng Việt, không lộ SQL |
-| AC-02.10 | Lỗi xảy ra giữa chừng | Chấp nhận | Giao dịch rollback; lịch, slot, lời mời giữ nguyên |
+| AC-02.10 | Lỗi xảy ra giữa chừng — fixture: S `available` nhưng đã có lịch hoạt động của người khác (dữ liệu lệch dựng bằng SQL) nên lệnh tạo lịch vi phạm unique index | Chấp nhận | 409, không 500; giao dịch rollback: lời mời vẫn `pending`, S vẫn `available`, không có lịch mới của P |
 | AC-02.11 | P đã chấp nhận (mục chờ `fulfilled`) | Slot phù hợp khác trống | P không được mời nữa |
 
 ### User Story 2 — Từ chối / hết hạn và chuyển lượt (Priority: P2)
@@ -99,7 +100,7 @@ Gộp US-08, US-09: nhân viên xem danh sách chờ, các lời mời và kết
 | AC-08.2 | Có lời mời | Nhân viên xem lời mời | Thấy bệnh nhân, slot, trạng thái, gửi/hết hạn/phản hồi |
 | AC-08.3 | Có sự kiện slot trống | Nhân viên xem kết quả xử lý | Thấy lý do (`cancel/reopen/declined/expired`), kết quả (`offered/no_candidate/skipped`) |
 | AC-08.4 | Bệnh nhân | Gọi các API nhân viên | 403 |
-| AC-08.5 | Bệnh nhân xem lời mời của mình | `GET /my-offers` | Chỉ thấy lời mời của mình; **không** thấy mức ưu tiên/vị trí trong hàng; có `expiresAt` + `serverNow` cho đếm ngược |
+| AC-08.5 *(thuộc US1 — cần cho MVP)* | Bệnh nhân xem lời mời của mình | `GET /my-offers` | Chỉ thấy lời mời của mình; **không** thấy mức ưu tiên/vị trí trong hàng; có `expiresAt` + `serverNow` cho đếm ngược |
 
 ### Edge Cases
 
