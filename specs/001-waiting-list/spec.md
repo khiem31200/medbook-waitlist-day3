@@ -193,6 +193,10 @@ Gộp US-08, US-09: nhân viên xem danh sách chờ, các lời mời và kết
 - Q27 Admin? → Không có vai trò; cấu hình qua biến môi trường.
 - Q29 Luật trùng giờ cho đặt trực tiếp? → Không áp (giữ Nguyên tắc I); chỉ áp cho luồng lời mời.
 
+### Session 2026-12-02 (Bước 2.2 — quyết định cho mục checklist còn mở)
+
+- CHK021 Trạng thái đã đọc/chưa đọc của lời mời? → **Ngoài phạm vi.** Thẻ lời mời hiển thị mỗi lần bệnh nhân mở/làm mới trang; không lưu "đã xem". Mặc định chung cho các nội dung còn lại: chọn phương án đơn giản nhất, không thêm quy tắc nghiệp vụ mới.
+
 ## Out of Scope
 
-US-04/05 (bệnh nhân xem/rời danh sách), US-10 (sửa ưu tiên), US-11 (dời lịch), US-12 (báo bác sĩ), US-13 (admin), SMS/email, dọn dữ liệu lịch sử.
+US-04/05 (bệnh nhân xem/rời danh sách), US-10 (sửa ưu tiên), US-11 (dời lịch), US-12 (báo bác sĩ), US-13 (admin), SMS/email, dọn dữ liệu lịch sử, trạng thái đã đọc/chưa đọc của lời mời.
