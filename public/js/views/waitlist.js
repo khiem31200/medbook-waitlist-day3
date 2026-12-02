@@ -11,7 +11,13 @@ const OFFER_LABELS = {
   expired: "Hết hạn",
   withdrawn: "Đã rút",
 };
-const REASON_LABELS = { cancel: "Hủy lịch", reopen: "Mở lại", declined: "Từ chối", expired: "Hết hạn" };
+const REASON_LABELS = {
+  cancel: "Hủy lịch",
+  reopen: "Mở lại",
+  declined: "Từ chối",
+  expired: "Hết hạn",
+  withdrawn: "Rút (đã nhận lịch khác)",
+};
 const OUTCOME_LABELS = {
   offered: "Đã gửi lời mời",
   no_candidate: "Không còn ứng viên",

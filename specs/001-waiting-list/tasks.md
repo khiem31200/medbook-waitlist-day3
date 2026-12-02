@@ -71,6 +71,8 @@
 - [X] T040 [US1] `accept` khóa mục chờ (slot → mục chờ → lời mời), từ chối khi mục chờ không còn `waiting`, rút lời mời `pending` khác của mục chờ + sự kiện `withdrawn`; migration thêm lý do `withdrawn` — `src/services/offerService.js`, `src/repositories/{offer,waitlist}Repository.js`, `src/db/migrate.js` — (FR-010, CR-01)
 - [X] T041 API danh sách chờ / sự kiện trả thời gian ISO-8601 UTC; UI định dạng theo giờ địa phương — `src/repositories/{waitlist,slotRelease}Repository.js`, `public/js/views/waitlist.js` — (CR-02)
 
+- [X] T042 Nhãn UI cho lý do `withdrawn` — `public/js/views/waitlist.js` — (AC-02.12; bổ sung bởi converge)
+
 ## Phase 6: Polish
 
 - [X] T037 Cập nhật `MEDBOOK.md` (API mới, biến môi trường) — `MEDBOOK.md`

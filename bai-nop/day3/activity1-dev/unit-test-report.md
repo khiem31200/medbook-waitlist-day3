@@ -1,7 +1,7 @@
 # Unit Test Package — Danh sách chờ (Bước 4)
 
 > **Căn cứ thiết kế test:** AC trong `specs/001-waiting-list/spec.md` + task test trong `tasks.md` (T012–T014, T027, T033) — **không** viết từ code (Nguyên tắc VIII).
-> **Tệp:** `tests/waitlist.test.js` (48 test, mỗi tên test bắt đầu bằng mã AC) · Phong cách: như `tests/api.test.js` — `node:test`, HTTP thật qua `fetch`, PostgreSQL thật.
+> **Tệp:** `tests/waitlist.test.js` (50 test, mỗi tên test bắt đầu bằng mã AC) · Phong cách: như `tests/api.test.js` — `node:test`, HTTP thật qua `fetch`, PostgreSQL thật.
 > **Lệnh:** `DATABASE_URL=postgres://medbook:medbook@localhost:55432/medbook npm test`
 > Coverage: `node --test --experimental-test-coverage --test-concurrency=1 tests/*.test.js`
 
@@ -10,8 +10,10 @@
 | Bộ test | Số test | Đạt | Không đạt | Thời gian |
 |---|:-:|:-:|:-:|---|
 | `tests/api.test.js` (14 test cũ — **không sửa**) | 14 | 14 | 0 | — |
-| `tests/waitlist.test.js` (mới) | 48 | 48 | 0 | — |
-| **Tổng** | **62** | **62** | **0** | ~15 s |
+| `tests/waitlist.test.js` (mới) | 50 | 50 | 0 | — |
+| **Tổng** | **64** | **64** | **0** | ~17 s |
+
+> Cập nhật sau Bước 5.2: +2 test AC-02.12 (CR-01). Số liệu coverage ở §4 đo trước khi thêm 2 test này.
 
 Lint: `npm run lint` → 0 lỗi. Ổn định: chạy lặp ≥ 3 lần, test đồng thời không chập chờn.
 
@@ -64,13 +66,14 @@ Lint: `npm run lint` → 0 lỗi. Ổn định: chạy lặp ≥ 3 lần, test �
 | AC-07.9 | AL | `AC-07.9 đã từ chối S vẫn được xét slot khác` | ✅ |
 | AC-07.10 | SEC | `AC-07.10 bệnh nhân khác từ chối ⇒ 403` | ✅ |
 | AC-07.11 | INV | `AC-07.11 từ chối lời mời đã xử lý ⇒ 409` | ✅ |
+| AC-02.12 | AL + CON | `AC-02.12 (CR-01) … lời mời pending khác … bị rút` · `AC-02.12 (CR-01) … chấp nhận đồng thời …` (5 vòng) — *thêm sau review* | ✅ |
 | AC-08.1 | HP | `AC-08.1 nhân viên xem danh sách chờ theo thứ tự xét chọn` | ✅ |
 | AC-08.2 | HP | `AC-08.2 nhân viên xem lời mời` | ✅ |
 | AC-08.3 | HP | `AC-08.3 nhân viên xem kết quả xử lý slot trống` | ✅ |
 | AC-08.4 | SEC | `AC-08.4 bệnh nhân không truy cập API nhân viên` | ✅ |
 | AC-08.5 | SEC | `AC-08.5 bệnh nhân chỉ thấy lời mời của mình, không thấy ưu tiên` | ✅ |
 
-**AC trong phạm vi chưa có test: 0 / 48.** Test đồng thời (Nguyên tắc VIII): AC-06.4, 02.7, 07.6, 07.7 — **kết quả mong đợi: đúng 1 thành công**, không có 500.
+**AC trong phạm vi chưa có test: 0 / 49.** Test đồng thời (Nguyên tắc VIII): AC-06.4, 02.7, 02.12, 07.6, 07.7 — **kết quả mong đợi: đúng 1 thành công**, không có 500.
 
 ## 3. Test data
 
