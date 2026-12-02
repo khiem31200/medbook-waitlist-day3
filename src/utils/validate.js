@@ -12,4 +12,13 @@ function required(value, name) {
   return value;
 }
 
-module.exports = { toInt, required };
+// Id cho endpoint mới: chỉ chấp nhận chuỗi số nguyên dương (tránh HT-GAP-11, FR-015).
+function toStrictId(value, label) {
+  const text = String(value ?? "").trim();
+  if (!/^\d+$/.test(text) || Number(text) <= 0 || Number(text) > 2147483647) {
+    throw httpError(400, `${label} không hợp lệ`);
+  }
+  return Number(text);
+}
+
+module.exports = { toInt, required, toStrictId };

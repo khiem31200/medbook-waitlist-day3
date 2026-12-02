@@ -87,7 +87,48 @@ async function updateSlot({ id, startTime, endTime, status }) {
   return rows[0] ? findDetailedById(rows[0].id) : null;
 }
 
+/**
+ * Khóa slot kèm ngữ cảnh cho Offer Engine (FR-005, BR-10).
+ * leadTimeOk: giờ khám (date + start_time hiểu theo múi giờ $3) còn ít nhất $2 phút (HT-GAP-23, DA-04).
+ */
+async function findContextForUpdate(client, slotId, { minLeadMinutes, timezone }) {
+  const result = await client.query(
+    `select
+       s.id,
+       s.status,
+       s.doctor_id as "doctorId",
+       d.specialization_id as "specializationId",
+       to_char(s.date, 'YYYY-MM-DD') as date,
+       to_char(s.start_time, 'HH24:MI:SS') as "startTime",
+       to_char(s.end_time, 'HH24:MI:SS') as "endTime",
+       ((s.date + s.start_time) at time zone $3) > now() + make_interval(mins => $2) as "leadTimeOk"
+     from slots s
+     join doctors d on d.id = s.doctor_id
+     where s.id = $1
+     for update of s`,
+    [slotId, minLeadMinutes, timezone],
+  );
+  return result.rows[0] || null;
+}
+
+// Bản updateSlot chạy trong giao dịch (T018, vá HT-GAP-10).
+async function updateSlotTx(client, { id, startTime, endTime, status }) {
+  const result = await client.query(
+    `update slots
+     set
+       start_time = coalesce($2, start_time),
+       end_time = coalesce($3, end_time),
+       status = coalesce($4, status)
+     where id = $1
+     returning id`,
+    [id, startTime || null, endTime || null, status || null],
+  );
+  return result.rows[0] || null;
+}
+
 module.exports = {
+  findContextForUpdate,
+  updateSlotTx,
   slotSelect,
   listAvailable,
   listAllUpcoming,

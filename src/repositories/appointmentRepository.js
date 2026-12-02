@@ -87,7 +87,36 @@ async function confirmBooked(id) {
   return rows[0] || null;
 }
 
+async function countActiveBySlotTx(client, slotId) {
+  const result = await client.query(
+    `select count(*)::int as count from appointments
+     where slot_id = $1 and status in ('booked', 'confirmed')`,
+    [slotId],
+  );
+  return result.rows[0].count;
+}
+
+// BR-07 / FR-011: bệnh nhân có lịch hoạt động giao giờ (nửa mở) với slot không.
+async function hasActiveOverlap(client, patientId, slotId) {
+  const result = await client.query(
+    `select 1
+     from appointments a
+     join slots s2 on s2.id = a.slot_id
+     join slots s on s.id = $2
+     where a.patient_id = $1
+       and a.status in ('booked', 'confirmed')
+       and s2.date = s.date
+       and s2.start_time < s.end_time
+       and s2.end_time > s.start_time
+     limit 1`,
+    [patientId, slotId],
+  );
+  return result.rowCount > 0;
+}
+
 module.exports = {
+  countActiveBySlotTx,
+  hasActiveOverlap,
   appointmentSelect,
   findDetailedById,
   listByPatient,

@@ -54,6 +54,65 @@ async function migrate() {
       on appointments(slot_id)
       where status in ('booked', 'confirmed');
 
+    -- ===== Danh sách chờ (specs/001-waiting-list/data-model.md) =====
+    create table if not exists waitlist_entries (
+      id serial primary key,
+      patient_id integer not null references patients(id),
+      specialization_id integer not null references specializations(id),
+      doctor_id integer references doctors(id),
+      priority varchar(10) not null check (priority in ('urgent', 'high', 'normal')),
+      status varchar(12) not null default 'waiting' check (status in ('waiting', 'fulfilled')),
+      created_by integer not null references users(id),
+      created_at timestamptz not null default now()
+    );
+
+    create index if not exists waitlist_match_idx
+      on waitlist_entries(specialization_id, status, created_at);
+
+    -- FR-002: một mục đang chờ cho mỗi (bệnh nhân, chuyên khoa, bác sĩ)
+    create unique index if not exists one_waiting_entry_per_need
+      on waitlist_entries(patient_id, specialization_id, coalesce(doctor_id, 0))
+      where status = 'waiting';
+
+    create table if not exists slot_offers (
+      id serial primary key,
+      slot_id integer not null references slots(id),
+      waitlist_entry_id integer not null references waitlist_entries(id),
+      patient_id integer not null references patients(id),
+      status varchar(12) not null default 'pending'
+        check (status in ('pending', 'accepted', 'declined', 'expired', 'withdrawn')),
+      offered_at timestamptz not null default now(),
+      expires_at timestamptz not null,
+      responded_at timestamptz,
+      appointment_id integer references appointments(id)
+    );
+
+    -- FR-008: mỗi slot tối đa một lời mời đang chờ (BR-06, AC-07.7)
+    create unique index if not exists one_pending_offer_per_slot
+      on slot_offers(slot_id) where status = 'pending';
+
+    -- BR-05 / DA-08: không mời lại cùng mục chờ cho cùng slot
+    create unique index if not exists one_offer_per_slot_entry
+      on slot_offers(slot_id, waitlist_entry_id);
+
+    create index if not exists slot_offers_patient_idx on slot_offers(patient_id, status);
+    create index if not exists slot_offers_expiry_idx on slot_offers(expires_at) where status = 'pending';
+
+    create table if not exists slot_release_events (
+      id serial primary key,
+      slot_id integer not null references slots(id),
+      reason varchar(12) not null check (reason in ('cancel', 'reopen', 'declined', 'expired')),
+      created_at timestamptz not null default now(),
+      processed_at timestamptz,
+      outcome varchar(16) check (outcome in ('offered', 'no_candidate', 'skipped'))
+    );
+
+    create index if not exists slot_release_pending_idx
+      on slot_release_events(id) where processed_at is null;
+
+    -- HT-GAP-15: truy vấn ứng viên và trùng giờ
+    create index if not exists appointments_patient_idx on appointments(patient_id);
+    create index if not exists slots_doctor_date_idx on slots(doctor_id, date);
   `);
 }
 

@@ -31,4 +31,17 @@ async function searchDoctors({ specializationId, q }) {
   );
 }
 
-module.exports = { listSpecializations, searchDoctors };
+async function findById(id) {
+  const rows = await query(
+    `select id, specialization_id as "specializationId" from doctors where id = $1`,
+    [id],
+  );
+  return rows[0] || null;
+}
+
+async function specializationExists(id) {
+  const rows = await query("select 1 from specializations where id = $1", [id]);
+  return rows.length > 0;
+}
+
+module.exports = { listSpecializations, searchDoctors, findById, specializationExists };

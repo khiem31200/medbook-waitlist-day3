@@ -6,41 +6,41 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Tạo `src/config.js` (hàm `getConfig()` đọc env **mỗi lần gọi** để test bật/tắt được) đọc `OFFER_TTL_MINUTES`, `OFFER_MIN_LEAD_MINUTES`, `OFFER_SWEEP_INTERVAL_SECONDS`, `APP_TIMEZONE`, `OFFER_ENGINE_ENABLED` (giá trị mặc định theo quickstart) — `src/config.js` — (FR-005, FR-009, FR-013)
-- [ ] T002 [P] Bổ sung biến mới vào `.env.example` và `docker-compose.yml` (service app) — (quickstart)
-- [ ] T003 [P] Thêm hàm `toStrictId(value, label)` (regex `^\d+$`, lỗi 400 "<label> không hợp lệ") — `src/utils/validate.js` — (FR-015)
+- [X] T001 Tạo `src/config.js` (hàm `getConfig()` đọc env **mỗi lần gọi** để test bật/tắt được) đọc `OFFER_TTL_MINUTES`, `OFFER_MIN_LEAD_MINUTES`, `OFFER_SWEEP_INTERVAL_SECONDS`, `APP_TIMEZONE`, `OFFER_ENGINE_ENABLED` (giá trị mặc định theo quickstart) — `src/config.js` — (FR-005, FR-009, FR-013)
+- [X] T002 [P] Bổ sung biến mới vào `.env.example` và `docker-compose.yml` (service app) — (quickstart)
+- [X] T003 [P] Thêm hàm `toStrictId(value, label)` (regex `^\d+$`, lỗi 400 "<label> không hợp lệ") — `src/utils/validate.js` — (FR-015)
 
 ## Phase 2: Foundational (chặn mọi story)
 
-- [ ] T004 Migration 3 bảng + chỉ mục + unique index (`one_waiting_entry_per_need`, `one_pending_offer_per_slot`, `one_offer_per_slot_entry`) + chỉ mục HT-GAP-15; idempotent — `src/db/migrate.js` — (data-model, FR-002, FR-008)
-- [ ] T005 `resetData` truncate thêm 3 bảng mới; seed không nạp dữ liệu chờ — `src/db/seed.js` — (data-model)
-- [ ] T006 [P] `slotReleaseRepository`: `create(client, slotId, reason)`, `lockNextPending(client)` (`for update skip locked`), `markProcessed(client, id, outcome)`, `listForStaff({ outcome })` — `src/repositories/slotReleaseRepository.js` — (FR-003, FR-004)
-- [ ] T007 [P] `waitlistRepository`: `create`, `findDetailedById`, `listForStaff({ status })`, `findBestCandidate(client, slotCtx)` (FR-006/007/011), `markFulfilled(client, id)` — `src/repositories/waitlistRepository.js` — (BR-02, BR-03, BR-07)
-- [ ] T008 [P] `offerRepository`: `create(client, {slotId, entryId, patientId, ttlMinutes})`, `findById`, `lockById(client, id)`, `hasPendingForSlot(client, slotId)`, `markAccepted/markDeclined/markWithdrawn` (`where status='pending' returning`), `expireDueWithEvents()`, `withdrawStale()`, `listByPatient`, `listForStaff({ status })` — `src/repositories/offerRepository.js` — (FR-008, FR-009, FR-012)
-- [ ] T009 [P] `patientRepository.listBrief()`, `existsById()`; `doctorRepository.findById()`, `specializationExists()` — `src/repositories/patientRepository.js`, `src/repositories/doctorRepository.js` — (FR-001)
-- [ ] T010 `slotRepository.findContextForUpdate(client, id)` (slot + specialization + cờ "đủ lead time" tính bằng SQL `at time zone $tz`) và `updateSlotTx(client, …)`; `appointmentRepository.hasActiveOverlap(client, patientId, slotId)`, `countActiveBySlotTx(client, slotId)` — `src/repositories/slotRepository.js`, `src/repositories/appointmentRepository.js` — (FR-005, FR-011)
-- [ ] T011 Sửa script test thành `node --test --test-concurrency=1 tests/*.test.js` (các file test dùng chung một DB) — `package.json` — (plan §Test strategy)
+- [X] T004 Migration 3 bảng + chỉ mục + unique index (`one_waiting_entry_per_need`, `one_pending_offer_per_slot`, `one_offer_per_slot_entry`) + chỉ mục HT-GAP-15; idempotent — `src/db/migrate.js` — (data-model, FR-002, FR-008)
+- [X] T005 `resetData` truncate thêm 3 bảng mới; seed không nạp dữ liệu chờ — `src/db/seed.js` — (data-model)
+- [X] T006 [P] `slotReleaseRepository`: `create(client, slotId, reason)`, `lockNextPending(client)` (`for update skip locked`), `markProcessed(client, id, outcome)`, `listForStaff({ outcome })` — `src/repositories/slotReleaseRepository.js` — (FR-003, FR-004)
+- [X] T007 [P] `waitlistRepository`: `create`, `findDetailedById`, `listForStaff({ status })`, `findBestCandidate(client, slotCtx)` (FR-006/007/011), `markFulfilled(client, id)` — `src/repositories/waitlistRepository.js` — (BR-02, BR-03, BR-07)
+- [X] T008 [P] `offerRepository`: `create(client, {slotId, entryId, patientId, ttlMinutes})`, `findById`, `lockById(client, id)`, `hasPendingForSlot(client, slotId)`, `markAccepted/markDeclined/markWithdrawn` (`where status='pending' returning`), `expireDueWithEvents()`, `withdrawStale()`, `listByPatient`, `listForStaff({ status })` — `src/repositories/offerRepository.js` — (FR-008, FR-009, FR-012)
+- [X] T009 [P] `patientRepository.listBrief()`, `existsById()`; `doctorRepository.findById()`, `specializationExists()` — `src/repositories/patientRepository.js`, `src/repositories/doctorRepository.js` — (FR-001)
+- [X] T010 `slotRepository.findContextForUpdate(client, id)` (slot + specialization + cờ "đủ lead time" tính bằng SQL `at time zone $tz`) và `updateSlotTx(client, …)`; `appointmentRepository.hasActiveOverlap(client, patientId, slotId)`, `countActiveBySlotTx(client, slotId)` — `src/repositories/slotRepository.js`, `src/repositories/appointmentRepository.js` — (FR-005, FR-011)
+- [X] T011 Sửa script test thành `node --test --test-concurrency=1 tests/*.test.js` (các file test dùng chung một DB) — `package.json` — (plan §Test strategy)
 
 **Checkpoint**: migrate chạy 2 lần không lỗi; 14 test cũ xanh.
 
 ## Phase 3: User Story 1 — Mời đúng người & chấp nhận (P1, MVP) 🎯
 
 ### Tests US1 (viết trước, phải đỏ trước khi code)
-- [ ] T012 [P] [US1] Test AC-06.1…06.5 (thêm mục chờ, validate, 403, **đồng thời** AC-06.4) — `tests/waitlist.test.js`
-- [ ] T013 [P] [US1] Test AC-01.1…01.15 (chọn ứng viên, thứ tự, trùng giờ, liền kề, lead time, không mời lại, reopen) — `tests/waitlist.test.js`
+- [X] T012 [P] [US1] Test AC-06.1…06.5 (thêm mục chờ, validate, 403, **đồng thời** AC-06.4) — `tests/waitlist.test.js`
+- [ ] T013 [P] [US1] *(Đợt 1 xong phần chọn ứng viên: 01.2–01.9, 01.11–01.14)* Test AC-01.1…01.15 (chọn ứng viên, thứ tự, trùng giờ, liền kề, lead time, không mời lại, reopen) — `tests/waitlist.test.js`
 - [ ] T014 [P] [US1] Test AC-02.1…02.11 (chấp nhận, idempotent, hết hạn, slot mất, trùng giờ, sở hữu, input sai, rollback bằng fixture dữ liệu lệch AC-02.10, **đồng thời** AC-02.7) + AC-08.5 + AC-01.16 (Engine tắt) — `tests/waitlist.test.js`
 
 ### Implementation US1
-- [ ] T015 [US1] `waitlistService.addEntry` (validate, bác sĩ thuộc chuyên khoa, 23505 ⇒ 409), `listEntries`, `listPatients` — `src/services/waitlistService.js` — (FR-001, FR-002, AC-06.x)
-- [ ] T016 [US1] Offer Engine `processReleases()` (vòng lặp: lock sự kiện → lock slot → FR-005 → ứng viên → tạo lời mời → markProcessed), `kick()`, `idle()`; tôn trọng `OFFER_ENGINE_ENABLED` — `src/services/offerService.js` — (BR-01…04, BR-10, AC-01.x)
+- [X] T015 [US1] `waitlistService.addEntry` (validate, bác sĩ thuộc chuyên khoa, 23505 ⇒ 409), `listEntries`, `listPatients` — `src/services/waitlistService.js` — (FR-001, FR-002, AC-06.x)
+- [X] T016 [US1] Offer Engine `processReleases()` (vòng lặp: lock sự kiện → lock slot → FR-005 → ứng viên → tạo lời mời → markProcessed), `kick()`, `idle()`; tôn trọng `OFFER_ENGINE_ENABLED` — `src/services/offerService.js` — (BR-01…04, BR-10, AC-01.x)
 - [ ] T017 [US1] Ghi sự kiện `cancel` trong giao dịch `cancelAppointment` (không đổi kết quả trả về) — `src/services/appointmentService.js` — (FR-003, AC-01.1, AC-01.10)
 - [ ] T018 [US1] `updateSlot` chạy trong giao dịch khóa slot; `booked → available` ghi sự kiện `reopen`; thông báo/mã lỗi giữ nguyên — `src/services/slotService.js` — (FR-003, AC-01.15, Nguyên tắc V)
 - [ ] T019 [US1] Kick Engine sau response của cancel và `PUT /slots/:id` (bắt mọi lỗi) — `src/routes/appointments.routes.js`, `src/routes/doctors.routes.js` — (FR-004)
 - [ ] T020 [US1] `offerService.accept({ offerId, patientId, type })`: khóa slot → khóa lời mời → kiểm tra → tạo lịch, slot `booked`, `accepted`, mục chờ `fulfilled`; slot mất ⇒ `withdrawn` + 409 — `src/services/offerService.js` — (FR-010, FR-014, AC-02.x)
 - [ ] T021 [US1] `offerService.listMyOffers(patientId)` (không trả ưu tiên, có `serverNow`) — `src/services/offerService.js` — (AC-08.5)
-- [ ] T022 [US1] Route staff `POST/GET /api/waitlist`, `GET /api/patients` — `src/routes/waitlist.routes.js` — (API-01…03)
+- [X] T022 [US1] Route staff `POST/GET /api/waitlist`, `GET /api/patients` — `src/routes/waitlist.routes.js` — (API-01…03)
 - [ ] T023 [US1] Route patient `GET /api/my-offers`, `POST /api/offers/:id/accept` — `src/routes/offers.routes.js` — (API-04, API-05)
-- [ ] T024 [US1] Gắn 2 router mới vào `server.js` — `server.js`
+- [X] T024 [US1] Gắn 2 router mới vào `server.js` — `server.js`
 - [ ] T025 [P] [US1] UI bệnh nhân: thẻ "Lời mời khám" (đếm ngược theo `expiresAt - serverNow`, chọn hình thức, nút Chấp nhận) — `public/index.html`, `public/js/views/offers.js`, `public/js/main.js` — (FR-017)
 - [ ] T026 [P] [US1] UI nhân viên: form thêm vào danh sách chờ + bảng danh sách chờ — `public/index.html`, `public/js/views/waitlist.js`, `public/js/main.js` — (FR-017)
 
