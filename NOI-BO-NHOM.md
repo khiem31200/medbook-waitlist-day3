@@ -11,12 +11,12 @@
 ## 1. Việc còn lại
 
 | # | Người làm | Việc | Ở đâu | Xong |
-|---|---|---|---|---|
-| T1 | Huy | Tick ☐ → ☑ cột "Xác nhận" G1–G6 nếu đồng ý (đã duyệt chiến lược §5 kèm điều chỉnh G6) | [`development-context.md`](bai-nop/day3/activity1-dev/development-context.md) §8 (dòng 104–109) | ☐ |
-| T2 | Khiêm | Đọc lại các mục K1–K6 ở §2.1 | §2.1 bên dưới | ☐ |
-| T3 | Huy | Đọc lại các mục H1–H8 ở §2.2 | §2.2 bên dưới | ☐ |
-| T4 | Vương | Đọc lại các mục V1–V3 ở §2.3 | §2.3 bên dưới | ☐ |
-| T5 | Cả nhóm | Sau T1–T4: commit + tag `day3-activity1-done` + push | Lệnh ở [`development-handoff.md`](bai-nop/day3/activity1-dev/development-handoff.md) / `HUONG-DAN-ACTIVITY-1.md` §6.4 | ☐ |
+|---|---|---|---|------|
+| T1 | Huy | Tick ☐ → ☑ cột "Xác nhận" G1–G6 nếu đồng ý (đã duyệt chiến lược §5 kèm điều chỉnh G6) | [`development-context.md`](bai-nop/day3/activity1-dev/development-context.md) §8 (dòng 104–109) | Done |
+| T2 | Khiêm | Đọc lại các mục K1–K6 ở §2.1 | §2.1 bên dưới | ☐    |
+| T3 | Huy | Đọc lại các mục H1–H8 ở §2.2 | §2.2 bên dưới | ☐    |
+| T4 | Vương | Đọc lại các mục V1–V3 ở §2.3 | §2.3 bên dưới | ☐    |
+| T5 | Cả nhóm | Sau T1–T4: commit + tag `day3-activity1-done` + push | Lệnh ở [`development-handoff.md`](bai-nop/day3/activity1-dev/development-handoff.md) / `HUONG-DAN-ACTIVITY-1.md` §6.4 | ☐    |
 
 Không đồng ý mục nào thì ghi vào §3 và báo nhóm để sửa **trước khi** bàn giao cho QA.
 
