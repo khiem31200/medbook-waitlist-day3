@@ -1,7 +1,39 @@
 # Coding Log — Danh sách chờ
 
 > Vòng lặp AI ↔ Lập trình viên theo slide "Code generation": **AI sinh gì → review phát hiện gì → yêu cầu đổi gì & vì sao → xác nhận**. Chỉ ghi những gì thực sự đã xảy ra.
-> Ngữ cảnh: `dev-context.md` · Lệnh test: `DATABASE_URL=postgres://medbook:medbook@localhost:55432/medbook npm test`
+> Ngữ cảnh: `development-context.md` · Lệnh test: `DATABASE_URL=postgres://medbook:medbook@localhost:55432/medbook npm test`
+
+---
+
+## Tổng hợp (WB-3 Bước 2)
+
+**Coding task đã thực hiện:** toàn bộ US1 + US2 + US3 (T001–T042) theo phạm vi PO chốt ở `task-plan.md` §8, chia 3 đợt + sửa sau review.
+
+**Các file đã thay đổi:** xem `development-handoff.md` §3 (11 file mới, 13 file sửa ở backend/UI/test).
+
+**Business Rules đã hiện thực:**
+
+| BR | Hiện thực ở |
+|---|---|
+| BR-01 Slot trống ⇒ tự chọn ứng viên | `offerService.processReleases`; sự kiện ghi ở `appointmentService.cancelAppointment`, `slotService.updateSlot` |
+| BR-02, BR-03 Phù hợp + thứ tự chọn | `waitlistRepository.findBestCandidate` |
+| BR-04 Hạn 15 phút | `offerRepository.create` (`now() + make_interval`), `config.js` |
+| BR-05 Chuyển lượt, không mời lại | `offerService.decline`, `offerRepository.expireDueWithEvents`, unique `one_offer_per_slot_entry` |
+| BR-06 Một lịch / slot | khóa slot trong `offerService.accept` + unique `one_active_appointment_per_slot` |
+| BR-07 Trùng giờ | `findBestCandidate`, `appointmentRepository.hasActiveOverlap` |
+| BR-09 Quyền sở hữu | `offerService.findOwnedOffer` |
+| BR-10 Lead time 30 phút | `slotRepository.findContextForUpdate` (`at time zone`) |
+| BR-11 Không giữ chỗ | `offerService.accept` (rút lời mời), `offerRepository.withdrawStale` |
+| BR-12 `booked` + hình thức | `offerService.accept`, `normalizeType` |
+| FR-002 Một mục chờ / nhu cầu | unique `one_waiting_entry_per_need`, `waitlistService.addEntry` |
+| DA-03 / AC-02.12 | `offerService.accept` (khóa mục chờ, rút lời mời khác) |
+
+**Các giả định:** xem `development-context.md` §8 (G1–G6); quyết định nghiệp vụ ở `spec.md` §Clarifications.
+
+**Những nội dung còn lại cần thực hiện:**
+- Nợ kỹ thuật CR-03, CR-04, CR-06…CR-09 (`review-report.md`)
+- Đối chiếu với file spec chính thức `waitlist-feature.md` khi nhận được
+- Ngoài phạm vi theo spec: đổi lịch (US-11), bệnh nhân tự rời danh sách chờ (US-04/05), báo bác sĩ (US-12), admin (US-13), SMS/email
 
 ---
 
@@ -45,9 +77,11 @@ npm run lint → 0 lỗi
 ```
 
 ### Developer decisions (👤)
-- [ ] Chấp nhận đổi script test sang `--test-concurrency=1`
-- [ ] Chấp nhận `GET /api/patients` trả mọi bệnh nhân cho staff (G3)
-- Ghi chú: ______________________________________________
+- [x] Chấp nhận đổi script test sang `--test-concurrency=1` — đã tái hiện deadlock giữa 2 tệp test; không nới assertion, 14 test cũ giữ nguyên
+- [x] Chấp nhận `GET /api/patients` trả mọi bệnh nhân cho staff (G3) — chỉ trả `id, name`, chỉ vai trò staff; theo dõi tiếp ở CR-04 (TECH DEBT)
+- [x] Chấp nhận các sửa đổi R1–R3 (ngày dạng text, slot đối chứng múi giờ, map lỗi `23505`)
+- Ghi chú: Đợt 1 đạt 31/31 test, lint 0 lỗi; migrate chạy 2 lần không lỗi.
+- **Xác nhận:** Vũ Thành Huy (DEV) — 02/12/2026
 
 **Commit:** `feat(waitlist): batch 1`
 
@@ -85,9 +119,11 @@ npm run lint → 0 lỗi
 ```
 
 ### Developer decisions (👤)
-- [ ] Chấp nhận `PUT /slots/:id` luôn kick Engine (kể cả khi không mở lại) — chi phí 1 truy vấn rỗng
-- [ ] Chấp nhận lời mời giữ `pending` khi bệnh nhân bị trùng giờ (AC-02.6)
-- Ghi chú: ______________________________________________
+- [x] Chấp nhận `PUT /slots/:id` luôn kick Engine (kể cả khi không mở lại) — chi phí 1 truy vấn rỗng; ghi nhận CR-07 (TECH DEBT)
+- [x] Chấp nhận lời mời giữ `pending` khi bệnh nhân bị trùng giờ (AC-02.6) — đúng spec đã sửa ở Bước 1.3 (A7)
+- [x] Chấp nhận các sửa đổi R4–R7 (commit `withdrawn` trước khi báo 409, `updateSlot` trong giao dịch, chờ `idle()` trong test, AC-02.7 chạy 5 vòng)
+- Ghi chú: Đợt 2 đạt 53/53 test, chạy 3 lần liên tiếp không chập chờn; lint 0 lỗi.
+- **Xác nhận:** Vũ Thành Huy (DEV) — 02/12/2026
 
 **Commit:** `feat(waitlist): batch 2`
 
@@ -134,9 +170,11 @@ npm run lint → 0 lỗi
 ```
 
 ### Developer decisions (👤)
-- [ ] Chấp nhận UI tối thiểu (chưa responsive kỹ trên mobile)
-- [ ] Quyết định R9 (múi giờ hiển thị) — xem `review-report.md`
-- Ghi chú: ______________________________________________
+- [x] Chấp nhận UI tối thiểu (chưa responsive kỹ trên mobile) — đủ cho kịch bản quickstart, đã kiểm trên Chrome (`assets/ui-*.jpg`)
+- [x] Quyết định R9 (múi giờ hiển thị): **sửa ngay** — đã xử lý thành CR-02 (API trả ISO UTC, UI định dạng giờ địa phương)
+- [x] Chấp nhận các sửa đổi R8, R10 (xóa bước SQL thừa trong test AC-07.5, đếm ngược theo giờ máy chủ)
+- Ghi chú: Đợt 3 đạt 62/62 test, lint 0 lỗi; E2E trên server thật: sweeper chuyển lượt sau 1 chu kỳ.
+- **Xác nhận:** Vũ Thành Huy (DEV) — 02/12/2026
 
 **Commit:** `feat(waitlist): batch 3`
 
@@ -154,3 +192,9 @@ npm run lint → 0 lỗi
 **Bài học:** cả 62 test ban đầu đều xanh nhưng **review** mới phát hiện CR-01; và chính **test đồng thời** viết cho bản sửa mới phát hiện deadlock — lỗi mà review bằng mắt bỏ sót.
 
 **Kết quả:** `npm test` → tests 64 · pass 64 · fail 0 · `npm run lint` → 0 lỗi.
+
+### Developer decisions (👤)
+- [x] Chấp nhận bản sửa CR-01 (rút lời mời khác của cùng mục chờ, thứ tự khóa mục chờ → slot → lời mời) và CR-02
+- [x] Chấp nhận việc sửa phép đếm trong test AC-02.12 (lỗi do dữ liệu seed, không nới assertion)
+- Ghi chú: Tài liệu (spec, plan, data-model, tasks) được cập nhật trước khi sửa code — đúng Nguyên tắc VII.
+- **Xác nhận:** Vũ Thành Huy (DEV) — 02/12/2026

@@ -20,32 +20,32 @@ git diff main -- tests/api.test.js → 0 dòng (14 test cũ nguyên vẹn)
 | 1 | **Đáp ứng yêu cầu & tiêu chí chấp nhận** (mọi task trong phạm vi xong, mọi AC có kết quả) | ✅ Met | `tasks.md` 42/42 `[X]`; 49/49 AC có test xanh (`unit-test-report.md` §2); E2E quickstart trên server thật (`coding-log.md` Batch 3); `06-converge-report.md`: không còn thiếu sót trong phạm vi |
 | 2 | **Unit test đạt** | ✅ Met | 64/64 pass, ổn định ≥ 3 lần; 5 test đồng thời (AC-06.4, 02.7, 02.12, 07.6, 07.7) |
 | 3 | **Độ bao phủ kiểm thử** | ✅ Met *(với ghi chú)* | 87,98% dòng toàn repo; module mới ≥ 94% trừ `offerSweeper.js` 57,5% (`start()` timer — kiểm bằng E2E, CR-09) |
-| 4 | **Code review hoàn tất, không còn lỗi Critical/High mở** | ✅ Met | `review-report.md`: 10 phát hiện; CR-01 (High) & CR-02 (Medium) đã sửa + test; còn lại TECH DEBT có ghi nhận |
+| 4 | **Code review hoàn tất, không còn lỗi Critical chưa xử lý** | ✅ Met | `review-report.md`: 10 phát hiện; CR-01 (Major) & CR-02 (Minor) đã sửa + test; còn lại TECH DEBT có ghi nhận |
 | 5 | **Tuân thủ chuẩn code & kiến trúc** (lint, constitution I–VIII) | ✅ Met | lint 0; review §1 đối chiếu I–VIII ✅; không service→service; SQL tham số hóa |
 | 6 | **Bảo mật** (SQL injection, quyền sở hữu, lộ lỗi) | ✅ Met *(với ghi chú)* | `review-report.md` §3: không SQLi, sở hữu kiểm ở service (AC-02.8, 07.10), lỗi DB của code mới đã map tiếng Việt. Ghi chú: CR-04 (riêng tư `/api/patients`), CR-05 (dò id) — TECH DEBT chờ quyết định |
-| 7 | **Tài liệu & bàn giao** (API, handoff, không phá hợp đồng/không thêm dependency) | ✅ Met | `api-specification.md`, `dev-handoff.md`, `MEDBOOK.md`; 16 endpoint cũ không đổi hợp đồng; không thêm dependency |
+| 7 | **Tài liệu & bàn giao** (API, handoff, không phá hợp đồng/không thêm dependency) | ✅ Met | `api-specification.md`, `development-handoff.md`, `MEDBOOK.md`; 16 endpoint cũ không đổi hợp đồng; không thêm dependency |
 
 ## 3. Thiếu sót / rủi ro còn lại (không chặn gate)
 
 | ID | Nội dung | Đề xuất |
 |---|---|---|
-| CR-03 | Seed có thể làm crash khi khởi động lại sau khi slot mẫu 2 được lấp qua lời mời (HT-GAP-01) | Đưa vào sprint kế; QA lưu ý (`dev-handoff.md` §6) |
+| CR-03 | Seed có thể làm crash khi khởi động lại sau khi slot mẫu 2 được lấp qua lời mời (HT-GAP-01) | Đưa vào sprint kế; QA lưu ý (`development-handoff.md` §6) |
 | CR-04 | Riêng tư danh sách bệnh nhân | Cần quyết định chính sách (Q24) |
-| P1 | Các quyết định Clarifications (DA-xx) và cột Decision của review được AI **đề xuất** trong phiên chạy liên tục | Nhóm xác nhận trước khi bàn giao chính thức |
+| P1 | Các quyết định Clarifications (DA-xx) và cột Decision của review được AI **đề xuất** trong phiên chạy liên tục | ✅ Đã xác nhận: Clarifications — Nguyễn Hòa Khiêm (PO) (`02-checklist-review.md`); Decision — Vũ Thành Huy (DEV) / Nguyễn Hòa Khiêm (PO) (`review-report.md` §9) |
 
 ## 4. Đề xuất của AI
 
-**PASS (có điều kiện)** — mọi tiêu chí có bằng chứng "Met". Điều kiện: nhóm xác nhận các mục 👤 còn trống (Team decision trong `task-plan.md`, phê duyệt `dev-context.md`, Developer decisions trong `coding-log.md`, Decision trong `review-report.md`, Accept results trong `unit-test-report.md`). Nếu nhóm không chấp nhận CR-03 là TECH DEBT ⇒ **FAIL**, quay lại Bước 5.2 sửa seed.
+**PASS (có điều kiện)** — mọi tiêu chí có bằng chứng "Met". Điều kiện: nhóm xác nhận các mục 👤 còn trống (Team decision trong `task-plan.md`, phê duyệt `development-context.md`, Developer decisions trong `coding-log.md`, Decision trong `review-report.md`, Accept results trong `unit-test-report.md`). Nếu nhóm không chấp nhận CR-03 là TECH DEBT ⇒ **FAIL**, quay lại Bước 5.2 sửa seed.
 
 ## 5. Final decision (Human) 👤
 
-| Mục | Điền |
+**Quyết định: PASS – Ready for QA** — ngày 02/12/2026
+
+| Người phê duyệt | Nội dung |
 |---|---|
-| Quyết định | ☐ PASS ☐ FAIL |
-| Người quyết định / vai trò | |
-| Ngày | |
-| Lý do | |
-| Ngoại lệ được chấp nhận | ☐ CR-03 ☐ CR-04 ☐ CR-05…CR-09 |
+| **Trần Minh Vương** (QA — kiểm soát đầu ra) | **Quyết định cuối cùng: PASS – Ready for QA.** Lý do: 7/7 tiêu chí có bằng chứng "Met" — 42/42 task, 49/49 AC có test, 64/64 test pass, lint 0, coverage 87,98%, 0 dependency mới, 14 test cũ không đổi; review xong, lỗi Major về nghiệp vụ (CR-01) đã sửa và có test hồi quy, không có phát hiện Critical. Điều kiện kèm theo: ở Hoạt động 2 kiểm kỹ khởi động lại server (CR-03) và sweeper chạy thật (CR-09) |
+| **Nguyễn Hòa Khiêm** (PO) | Chấp nhận rủi ro nghiệp vụ còn lại làm nợ kỹ thuật: CR-03 (seed có thể làm crash khi khởi động lại — HT-GAP-01), CR-04 (danh sách bệnh nhân cho staff — chờ chính sách Q24). Xác nhận phạm vi bàn giao US1 + US2 + US3 |
+| **Vũ Thành Huy** (DEV) | Xác nhận code và các bản sửa từ review (CR-01, CR-02); chấp nhận CR-06…CR-09 làm nợ kỹ thuật; từ chối CR-05 (giữ 403 theo spec AC-02.8). Danh sách nợ kỹ thuật ghi trong `development-handoff.md` §6 |
 
 ---
 

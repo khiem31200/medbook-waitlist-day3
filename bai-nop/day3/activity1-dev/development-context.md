@@ -1,6 +1,6 @@
 # Development Context — Danh sách chờ (AI-Ready)
 
-> **Phạm vi:** theo `task-plan.md` §7–8: US1 + US2 + US3 (T001–T038), 3 đợt. *(Chờ nhóm xác nhận ở mục "Team decision".)*
+> **Phạm vi:** theo `task-plan.md` §7–8: US1 + US2 + US3 (T001–T038), 3 đợt. *(Đã chốt ở `task-plan.md` §8 Team decision — Nguyễn Hòa Khiêm, 02/12/2026.)*
 > **Nguyên tắc:** đúng task · đúng thông tin · vừa đủ · mỗi mục có nguồn. Giả định chưa chốt gắn `[CẦN XÁC NHẬN]`.
 
 ## 1. Mục tiêu & phạm vi
@@ -99,14 +99,16 @@ Ví dụ tham khảo: `doc/backend-flows.md` (luồng đặt/hủy), `context/bo
 
 ## 8. Gaps & Assumptions
 
-| # | Nội dung | Trạng thái |
-|---|---|---|
-| G1 | Tất cả quyết định Clarifications lấy từ DA-xx Buổi 2 | `[CẦN XÁC NHẬN]` — nhóm duyệt |
-| G2 | `APP_TIMEZONE=Asia/Ho_Chi_Minh` đúng với nơi nhân viên nhập giờ | `[CẦN XÁC NHẬN]` |
-| G3 | `GET /api/patients` (R-19) trả danh sách mọi bệnh nhân cho staff — chấp nhận về riêng tư? | `[CẦN XÁC NHẬN]` |
-| G4 | Lỗi 500 của hệ thống cũ vẫn lộ thông báo DB (`server.js:41`) — không sửa trong phạm vi (Nguyên tắc I); code mới tự map lỗi | Ghi nhận, TECH DEBT |
-| G5 | `npm test` đổi sang `--test-concurrency=1` | Ghi nhận trong coding-log |
+| # | Nội dung | Thực tế sau triển khai (căn cứ) | Đề xuất | Xác nhận (👤) |
+|---|---|---|---|---|
+| G1 | Tất cả quyết định Clarifications lấy từ DA-xx Buổi 2 | Code hiện thực đúng 26 quyết định trong `spec.md` §Clarifications; 49/49 AC xanh (`unit-test-report.md` §2). Chỉ có **1 điểm phải bổ sung** khi code: AC-02.12 (một mục chờ giữ nhiều lời mời — CR-01), đã ghi vào spec trước khi sửa code | Chấp nhận | ☐ |
+| G2 | `APP_TIMEZONE=Asia/Ho_Chi_Minh` đúng với nơi nhân viên nhập giờ | Hiện thực ở `slotRepository.findContextForUpdate` (`at time zone $tz`); test AC-01.9 có slot đối chứng "còn 2 giờ theo giờ VN ⇒ được mời" xanh. Kiểm tra UI thật phát hiện thêm lệch giờ hiển thị (CR-02) — đã sửa | Chấp nhận | ☐ |
+| G3 | `GET /api/patients` (R-19) trả danh sách mọi bệnh nhân cho staff — chấp nhận về riêng tư? | Endpoint chỉ trả `id, name` (không SĐT), chỉ vai trò staff (test AC-08.4). Review ghi thành CR-04 (Medium, TECH DEBT) | Chấp nhận cho demo; xử lý theo Q24 ở bản sau | ☐ |
+| G4 | Lỗi 500 của hệ thống cũ vẫn lộ thông báo DB (`server.js:41`) — không sửa trong phạm vi (Nguyên tắc I); code mới tự map lỗi | Code mới bắt `23505` ⇒ 409 tiếng Việt (`waitlistService.addEntry`, `offerService.accept`); handler cũ giữ nguyên | Ghi nhận TECH DEBT | ☐ |
+| G5 | `npm test` đổi sang `--test-concurrency=1` | Áp dụng ở Đợt 1 sau khi tái hiện deadlock giữa 2 tệp test (14 test cũ đỏ) — `coding-log.md` Batch 1; 14 test cũ không sửa dòng nào | Chấp nhận | ☐ |
+| G6 | Thứ tự khóa ở §5.2 ban đầu là slot → lời mời → mục chờ | **Đã đổi khi triển khai:** `accept` khóa mục chờ (`for no key update`) → slot → lời mời, vì test đồng thời AC-02.12 lộ deadlock (`plan.md`, `coding-log.md` "Fixes from review"). §5.2 phía trên mô tả bản kế hoạch ban đầu | Chấp nhận thay đổi | ☐ |
 
 ---
 
-**Phê duyệt chiến lược lập trình (👤):** Approved — ____________ — ____/____/2026
+**Phê duyệt chiến lược lập trình (👤):** Vũ Thành Huy (DEV) — 02/12/2026
+> Chiến lược được duyệt = §5 (Offer Engine gọi sau response + sweeper 15 s; mỗi sự kiện một giao dịch; outbox `skip locked`; thời gian theo `now()` của DB) **kèm điều chỉnh G6**. Tick ☐ → ☑ ở dòng trên và các cột "Xác nhận" G1–G6 khi đồng ý.

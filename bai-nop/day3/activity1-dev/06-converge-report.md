@@ -8,7 +8,7 @@
 |---|---|---|---|
 | Task | 41 task (T001–T041) | 41/41 `[X]` | ✅ |
 | AC | 49 AC (US1 32 · US2 11 · US3 4 + AC-08.5, AC-02.12) | 49 mã AC có test (50 test) | ✅ |
-| FR-001…018 | 18 FR | Mỗi FR có vị trí hiện thực (xem `dev-handoff.md` §3) | ✅ |
+| FR-001…018 | 18 FR | Mỗi FR có vị trí hiện thực (xem `development-handoff.md` §3) | ✅ |
 | Endpoint mới | 8 (API-01…08) | 8 route trong `waitlist.routes.js`, `offers.routes.js` | ✅ |
 | Endpoint cũ | 16 không đổi hợp đồng | 14 test cũ xanh; `cancel` & `PUT /slots/:id` chỉ thêm hành vi nội bộ | ✅ |
 | Bảng / index | 3 bảng, 3 unique index, 5 index | `migrate.js` | ✅ |

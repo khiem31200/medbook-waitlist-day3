@@ -108,12 +108,40 @@ API chi tiết: [`api-specification.md`](api-specification.md).
 | Không thêm dependency, không đổi 14 test cũ | Rollback mất trạng thái `withdrawn` trong `accept` — R4 |
 | Phát hiện CR-01 khi review | **Lỗi nghiệp vụ CR-01** (một mục chờ → hai lịch) do chính AI sinh; bản sửa đầu lại gây **deadlock** — chỉ test đồng thời mới bắt được |
 
-## 9. Development Package
+## 9. Development Quality Gate (WB-3 Bước 5)
+
+Bằng chứng chạy lại ngày 02/12/2026: `npm test` → 64/64 pass · `npm run lint` → 0 lỗi · coverage 87,98% dòng.
+
+| # | Tiêu chí (WB-3) | Đánh giá | Bằng chứng |
+|---|---|:-:|---|
+| 1 | Coding task được thực hiện đúng phạm vi | **Đạt** | Phạm vi PO chốt US1 + US2 + US3 (`task-plan.md` §8); `tasks.md` 42/42 `[X]`; không làm phần ngoài phạm vi (đổi lịch, SMS, admin) — `spec.md` §Out of Scope |
+| 2 | Business Rules và Acceptance Criteria liên quan đã được hiện thực | **Đạt** | 12 BR có vị trí hiện thực (`development-context.md` §4, `coding-log.md` §Tổng hợp); 49/49 AC có test xanh (`unit-test-report.md` §2, §2b) |
+| 3 | Unit Tests đã được thực thi và đạt yêu cầu | **Đạt** | 64/64 pass, ổn định qua 3 lần chạy; 5 test đồng thời; QA chấp nhận (`unit-test-report.md` §6) |
+| 4 | Code Review đã hoàn thành | **Đạt** | 10 phát hiện, có Decision cho từng mục (`review-report.md` §2, §9) |
+| 5 | Không còn Critical Issue chưa được xử lý | **Đạt** | Không có phát hiện Critical; Major CR-01 đã sửa + test hồi quy AC-02.12; Major CR-03, CR-04 được PO chấp nhận là rủi ro có chủ đích |
+| 6 | Các hạn chế, giả định và rủi ro còn lại đã được ghi nhận | **Đạt** | §6 Known issues (CR-03…CR-10), §7 Khu vực rủi ro; giả định G1–G6 (`development-context.md` §8) |
+
+**Tóm tắt đã hoàn thành:** Offer Engine + outbox + sweeper; 8 API mới; UI cho bệnh nhân và nhân viên; 50 test mới; 14 test cũ không đổi; 0 dependency mới.
+**Rủi ro còn tồn tại:** CR-03 (seed có thể làm server không khởi động lại được), CR-04 (riêng tư danh sách bệnh nhân), CR-09 (sweeper chỉ được kiểm bằng E2E); chưa đối chiếu với file `waitlist-feature.md` chính thức (chưa nhận được).
+
+**Kết luận của AI:** **PASS – Ready for QA** — cả 6 tiêu chí đạt kèm bằng chứng; rủi ro còn lại đã được ghi nhận và có người chấp nhận.
+
+**Quyết định cuối cùng của Human:**
+
+| Người phê duyệt | Nội dung |
+|---|---|
+| **Trần Minh Vương** (QA — kiểm soát đầu ra) | **PASS – Ready for QA** (02/12/2026). Đồng ý với kết luận của AI; yêu cầu Hoạt động 2 kiểm kỹ khởi động lại server (CR-03) và sweeper chạy thật (CR-09) |
+| **Nguyễn Hòa Khiêm** (PO) | Chấp nhận rủi ro nghiệp vụ CR-03, CR-04 làm nợ kỹ thuật; xác nhận phạm vi bàn giao |
+| **Vũ Thành Huy** (DEV) | Xác nhận code và bản sửa CR-01, CR-02; chấp nhận CR-06…CR-09 làm nợ kỹ thuật; từ chối CR-05 |
+
+Chi tiết 7 tiêu chí theo HUONG-DAN: [`quality-gate.md`](quality-gate.md).
+
+## 10. Development Package
 
 | Tệp | Nội dung |
 |---|---|
 | [`task-plan.md`](task-plan.md) | Coding Plan, Selected Task, Team decision |
-| [`dev-context.md`](dev-context.md) | Development Context (AI-ready) |
+| [`development-context.md`](development-context.md) | Development Context (AI-ready) |
 | [`coding-log.md`](coding-log.md) | Nhật ký 3 đợt + Fixes from review |
 | [`unit-test-report.md`](unit-test-report.md) | Bảng AC → test, coverage |
 | [`review-report.md`](review-report.md) | AI Review Summary (CR-01…CR-10) |

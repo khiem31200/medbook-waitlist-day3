@@ -75,6 +75,36 @@ Lint: `npm run lint` → 0 lỗi. Ổn định: chạy lặp ≥ 3 lần, test �
 
 **AC trong phạm vi chưa có test: 0 / 49.** Test đồng thời (Nguyên tắc VIII): AC-06.4, 02.7, 02.12, 07.6, 07.7 — **kết quả mong đợi: đúng 1 thành công**, không có 500.
 
+## 2b. Business Rules đã bao phủ (WB-3 Bước 3)
+
+| BR | Quy tắc | Test chứng minh (mã AC) |
+|---|---|---|
+| BR-01 | Slot trống ⇒ tự chọn ứng viên | AC-01.1, AC-01.15, AC-07.1 |
+| BR-02 | Phù hợp chuyên khoa / bác sĩ | AC-01.5, AC-01.6 |
+| BR-03 | Ưu tiên ↓ → đăng ký sớm ↑ → id ↑ | AC-01.2, AC-01.3, AC-01.4, AC-08.1 |
+| BR-04 | Hạn phản hồi 15 phút, `expires_at > now()` | AC-01.1, AC-02.4, AC-07.1 |
+| BR-05 | Từ chối/hết hạn ⇒ người kế tiếp; không mời lại đúng slot | AC-01.11, AC-01.12, AC-07.1, AC-07.2, AC-07.9 |
+| BR-06 | Một slot tối đa một lịch hoạt động | AC-01.13, AC-02.7, AC-02.10 |
+| BR-07 | Không mời / không chấp nhận khi trùng giờ (liền kề không trùng) | AC-01.7, AC-01.8, AC-01.14, AC-02.6, AC-07.3 |
+| BR-09 | Chỉ chủ lời mời được thao tác | AC-02.8, AC-07.10, AC-08.4, AC-08.5 |
+| BR-10 | Không mời nếu còn < 30 phút (theo `APP_TIMEZONE`) | AC-01.9 |
+| BR-11 | Không giữ chỗ; slot mất ⇒ lời mời bị rút | AC-02.5, AC-07.5 |
+| BR-12 | Lịch từ lời mời ở `booked`; hình thức mặc định `in_person` | AC-02.1, AC-02.2, AC-02.9 |
+| FR-002 | Một mục chờ `waiting` cho mỗi nhu cầu | AC-06.4 |
+| DA-03 | Mục chờ `fulfilled` không được mời tiếp; rút lời mời khác | AC-02.11, AC-02.12 |
+| HT-BR (cũ) | Đặt/hủy/xác nhận/mở lại slot không đổi hành vi | 14 test trong `tests/api.test.js` (hồi quy) |
+
+**Dependency được mock:** **không có.** Test chạy qua HTTP thật (`fetch` tới Express) với PostgreSQL thật, theo phong cách `tests/api.test.js`. Engine được gọi trực tiếp (`processReleases`, `runCycle`) thay cho timer; thời gian hết hạn được dựng bằng fixture SQL thay vì mock đồng hồ.
+
+**Chưa được kiểm thử hoặc khó kiểm thử:**
+- `offerSweeper.start()` với timer thật — chỉ kiểm bằng E2E thủ công (CR-09)
+- Nhiều bản sao ứng dụng chạy song song thật
+- Khởi động lại server sau khi slot mẫu 2 được lấp qua lời mời (CR-03)
+- UI (không có test tự động cho `public/`) — đã kiểm thủ công trên Chrome
+- Hiệu năng với dữ liệu lớn
+
+**Giả định / hạn chế:** test xóa và nạp lại dữ liệu trước mỗi ca nên phải chạy trên DB thực hành riêng; các tệp test chạy tuần tự (`--test-concurrency=1`).
+
 ## 3. Test data
 
 | Dữ liệu | Nguồn |
@@ -112,6 +142,8 @@ Lint: `npm run lint` → 0 lỗi. Ổn định: chạy lặp ≥ 3 lần, test �
 
 ## 6. Accept results (👤)
 
-- [ ] Bảng AC → test đầy đủ, không AC trong phạm vi bị bỏ trống
-- [ ] Coverage chấp nhận được (ghi chú `offerSweeper.start()` được kiểm bằng E2E)
-- Người chấp nhận / ngày: ______________________
+- [x] Bảng AC → test đầy đủ, không AC trong phạm vi bị bỏ trống — 49/49 AC có test, 64/64 pass (chạy lại 3 lần liên tiếp)
+- [x] Coverage chấp nhận được — 87,98% dòng toàn repo; module mới ≥ 94%; `offerSweeper.start()` (57,5%) được kiểm bằng E2E thủ công, sẽ kiểm lại ở Hoạt động 2 (CR-09)
+- [x] Test viết từ AC, không từ code; có test đồng thời cho các luồng chạm unique index (AC-06.4, 02.7, 02.12, 07.6, 07.7) — Nguyên tắc VIII
+- Ghi chú: test chạy với PostgreSQL thật, **không mock** dependency (theo phong cách `tests/api.test.js`); phạm vi gần với integration test ở tầng API.
+- Người chấp nhận / ngày: **Trần Minh Vương (QA — kiểm soát đầu ra)** — 02/12/2026

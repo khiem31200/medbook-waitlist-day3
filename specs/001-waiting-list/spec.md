@@ -167,7 +167,7 @@ Gộp US-08, US-09: nhân viên xem danh sách chờ, các lời mời và kết
 
 ### Session 2026-12-02 (Buổi 3 — chốt từ thiết kế Buổi 2)
 
-> Các câu trả lời dưới đây lấy từ phương án `Proposed`/`DA-xx` của Buổi 2. **Nhóm xác nhận ở Bước 2.2** (`bai-nop/day3/activity1-dev/dev-context.md` §Quyết định).
+> Các câu trả lời dưới đây lấy từ phương án `Proposed`/`DA-xx` của Buổi 2. **Nhóm xác nhận ở Bước 2.2** (`bai-nop/day3/activity1-dev/development-context.md` §Quyết định).
 
 - Q01/Q20 Sự kiện kích hoạt? → Hủy lịch (bất kỳ ai hủy) và nhân viên mở lại slot. Slot mới tạo không kích hoạt.
 - Q02 Mức ưu tiên? → `urgent > high > normal`, nhân viên gán khi thêm.

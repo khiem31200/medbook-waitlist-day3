@@ -38,7 +38,7 @@ npm test && npm run lint          # 14 test pass, lint sạch
 | | Nội dung | Vị trí |
 | --- | --- | --- |
 | **Đầu vào** | AI-Ready Specification Package · Architecture Blueprint · Existing Source Code · Data Model & APIs · Business Rules & Constraints | `specs/001-waiting-list/`, `.specify/memory/constitution.md`, `bai-nop/day2/`, `src/`, `context/boi-canh-chung/` |
-| **Đầu ra** | Development Package: `task-plan.md` · `dev-context.md` · `coding-log.md` · `unit-test-report.md` · `review-report.md` · `api-specification.md` · `dev-handoff.md` · `quality-gate.md` + source code & test | `bai-nop/day3/activity1-dev/`, `src/`, `public/`, `tests/` |
+| **Đầu ra** | Development Package: `task-plan.md` · `development-context.md` · `coding-log.md` · `unit-test-report.md` · `review-report.md` · `api-specification.md` · `development-handoff.md` · `quality-gate.md` + source code & test | `bai-nop/day3/activity1-dev/`, `src/`, `public/`, `tests/` |
 
 Tên file đầu ra khớp đúng danh sách đầu vào của Activity 2 — giữ nguyên tên để nhóm QA dùng được ngay.
 
@@ -72,13 +72,13 @@ Bản trong repo này **không có prompt soạn sẵn**: mỗi chỗ trước �
 | Bước 13, 14, 15 | Bước 1.1–1.3 (Plan & Task Decomposition) |
 | — | **Mới** 1.4 — `task-plan.md` (Coding Plan + Selected Task) |
 | Bước 16, 17 | Bước 2.1–2.2 (Build Context) |
-| — | **Mới** 2.3 — `dev-context.md` |
+| — | **Mới** 2.3 — `development-context.md` |
 | Bước 18, 19, 20, 21 | Bước 3.1–3.4 (Implement) |
 | — | **Mới** 3.5 — `coding-log.md` |
 | Bước 22 | Bước 4.1 (Test) — đầu ra đổi thành `unit-test-report.md` |
 | Bước 23 | Bước 5.1 (Code Review) — đầu ra đổi thành `review-report.md`; **mới** 5.2 xử lý issue đã Accept |
 | Bước 24 | Bước 6.1 (Converge) |
-| Bước 25 | Bước 6.2 — tách thành `api-specification.md` + `dev-handoff.md` |
+| Bước 25 | Bước 6.2 — tách thành `api-specification.md` + `development-handoff.md` |
 | — | **Mới** 6.3 — `quality-gate.md` (Development Quality Gate) |
 | Bước 26–33 (Phần C — Day 4, tùy chọn) | Không đưa vào (thuộc Session 4) |
 

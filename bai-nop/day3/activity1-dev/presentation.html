@@ -107,7 +107,7 @@
   <h2>6 bước — mỗi bước một file output</h2>
   <div class="steps">
     <div class="step"><div class="n">1</div><b>Plan & Tasks</b><br><span class="muted">tasks.md · analyze · task-plan.md</span></div>
-    <div class="step"><div class="n">2</div><b>Build Context</b><br><span class="muted">checklist 30/30 · dev-context.md</span></div>
+    <div class="step"><div class="n">2</div><b>Build Context</b><br><span class="muted">checklist 30/30 · development-context.md</span></div>
     <div class="step"><div class="n">3</div><b>Implement</b><br><span class="muted">3 đợt · coding-log.md</span></div>
     <div class="step"><div class="n">4</div><b>Test</b><br><span class="muted">waitlist.test.js · unit-test-report.md</span></div>
     <div class="step"><div class="n">5</div><b>AI Review</b><br><span class="muted">review-report.md · sửa FIX NOW</span></div>
@@ -163,7 +163,7 @@
       <p class="muted">/speckit-implement từ chối chạy nếu còn mục chưa tick.</p>
     </div>
     <div class="card">
-      <h3>dev-context.md</h3>
+      <h3>development-context.md</h3>
       <ul>
         <li>20 tham chiếu <code>file:line</code> từ code thật</li>
         <li>12 BR mới + 9 HT-BR cũ không được làm sai</li>
@@ -182,7 +182,7 @@
       <p class="muted">⚠ Nhóm cần xác nhận</p>
     </div>
   </div>
-  <div class="foot"><span>02-checklist-review.md · dev-context.md</span><span>5</span></div>
+  <div class="foot"><span>02-checklist-review.md · development-context.md</span><span>5</span></div>
 </section>
 
 <!-- 6 -->
@@ -246,7 +246,7 @@
     <div class="card" style="padding:.5em"><img class="shot" src="assets/ui-staff-waitlist.jpg" alt="Màn hình danh sách chờ của nhân viên"><p class="muted" style="margin:.4em 0 0">Danh sách chờ theo thứ tự xét chọn · lời mời đã gửi · slot được giải phóng</p></div>
   </div>
   <p class="muted">Kịch bản: staff thêm An (khẩn cấp) → Linh đặt rồi hủy → An thấy lời mời → Chấp nhận → có lịch. Ép hết hạn ⇒ sweeper mời người kế tiếp sau 1 chu kỳ.</p>
-  <div class="foot"><span>dev-handoff.md §2</span><span>8</span></div>
+  <div class="foot"><span>development-handoff.md §2</span><span>8</span></div>
 </section>
 
 <!-- 9 -->
@@ -311,7 +311,7 @@
 <!-- 11 -->
 <section class="slide">
   <div class="kicker">Bước 6 — Development Quality Gate</div>
-  <h2>7/7 tiêu chí có bằng chứng · đề xuất PASS có điều kiện</h2>
+  <h2>Bằng chứng đầy đủ · Quyết định: PASS – Ready for QA</h2>
   <div class="grid g2">
     <div class="card">
       <table>
@@ -326,11 +326,11 @@
       </table>
     </div>
     <div class="card amber">
-      <h3>Điều kiện để PASS chính thức 👤</h3>
+      <h3>Quyết định của con người 👤</h3>
       <ul>
-        <li>Nhóm xác nhận các quyết định AI đề xuất (Clarifications, cột Decision)</li>
-        <li>Chấp nhận <b>CR-03</b> là tech debt: seed có thể làm crash khi khởi động lại (HT-GAP-01) — nếu không ⇒ FAIL, quay lại 5.2</li>
-        <li>Ký "Final decision (Human)"</li>
+        <li><b>Trần Minh Vương (QA)</b>: PASS – Ready for QA; Hoạt động 2 kiểm kỹ CR-03, CR-09</li>
+        <li><b>Nguyễn Hòa Khiêm (PO)</b>: chấp nhận rủi ro CR-03 (seed crash khi khởi động lại), CR-04 làm tech debt</li>
+        <li><b>Vũ Thành Huy (DEV)</b>: xác nhận bản sửa CR-01, CR-02; từ chối CR-05</li>
       </ul>
       <h3 style="margin-top:.8em">Converge phát hiện thêm</h3>
       <p class="muted">Nhãn UI cho lý do <code>withdrawn</code> còn thiếu ⇒ T042 · report test lệch số lượng ⇒ đã cập nhật</p>
@@ -348,7 +348,7 @@
     <div class="card blue"><h3>Tài liệu trước, code sau</h3><p>Analyze sửa 2 CRITICAL trên giấy. Mọi thay đổi thiết kế (AC-02.12, thứ tự khóa) vào spec/plan trước khi sửa code.</p></div>
     <div class="card amber"><h3>Test đồng thời là bắt buộc</h3><p>Cả 3 lỗi khó nhất (deadlock giữa tệp test, deadlock trong bản sửa, tranh chấp slot) chỉ lộ ra khi chạy song song nhiều vòng.</p></div>
     <div class="card"><h3>Review ≠ Test</h3><p>62 test xanh vẫn còn lỗi nghiệp vụ; UI thật mới lộ giờ UTC.</p></div>
-    <div class="card"><h3>Con người quyết định</h3><p>AI đề xuất PASS có điều kiện; các mục 👤 trong 6 file vẫn chờ nhóm ký.</p></div>
+    <div class="card"><h3>Con người quyết định</h3><p>AI chỉ đề xuất; PO/DEV/QA ký từng cổng: phạm vi, chiến lược, decision review, accept test, quality gate.</p></div>
     <div class="card"><h3>Prompt cần ràng buộc & điểm dừng</h3><p>Prompt sửa lỗi thiếu "thứ tự khóa" + "chạy đồng thời nhiều vòng" ⇒ phải làm lại.</p></div>
   </div>
   <div class="foot"><span>quality-gate.md §6</span><span>12</span></div>
@@ -363,12 +363,12 @@
       <table>
         <tr><th>Tệp</th><th>Nội dung</th></tr>
         <tr><td><code>task-plan.md</code></td><td>Coding Plan · 3 đợt · Team decision</td></tr>
-        <tr><td><code>dev-context.md</code></td><td>Ngữ cảnh phát triển (AI-ready)</td></tr>
+        <tr><td><code>development-context.md</code></td><td>Ngữ cảnh phát triển (AI-ready)</td></tr>
         <tr><td><code>coding-log.md</code></td><td>Vòng lặp AI ↔ dev, 3 đợt + sửa từ review</td></tr>
         <tr><td><code>unit-test-report.md</code></td><td>AC → test · coverage</td></tr>
         <tr><td><code>review-report.md</code></td><td>10 phát hiện · FIX NOW / TECH DEBT</td></tr>
         <tr><td><code>api-specification.md</code></td><td>8 API mới + 2 API cũ đổi hành vi</td></tr>
-        <tr><td><code>dev-handoff.md</code></td><td>Cách chạy · vùng rủi ro · tech debt</td></tr>
+        <tr><td><code>development-handoff.md</code></td><td>Cách chạy · vùng rủi ro · tech debt</td></tr>
         <tr><td><code>quality-gate.md</code></td><td>7 tiêu chí · quyết định cuối</td></tr>
       </table>
     </div>

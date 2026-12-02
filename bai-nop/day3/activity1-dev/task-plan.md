@@ -102,9 +102,9 @@
 
 ## 8. Team decision (👤 con người điền)
 
-| Mục | Quyết định |
-|---|---|
-| Phạm vi đã thống nhất | ☐ US1 (MVP) ☐ US1 + US2 ☐ US1 + US2 + US3 *(AI đề xuất)* |
-| Mức ưu tiên | |
-| Điều chỉnh ước lượng | |
-| Người phê duyệt / ngày | |
+| Mục | Quyết định                                               |
+|---|----------------------------------------------------------|
+| Phạm vi đã thống nhất | ☑ US1 (MVP, P1) ☑ US2 (P2) ☑ US3 (P3) — chốt làm cả 3 story: toàn bộ T001–T038, chia 3 đợt như §7 |
+| Mức ưu tiên | US1 (P1, MVP) > US2 (P2) > US3 (P3); triển khai đúng thứ tự Đợt 1 → Đợt 2 → Đợt 3 ở §7 |
+| Điều chỉnh ước lượng | **T020** (accept) L → **XL**: phải sửa 2 lần (rollback làm mất trạng thái `withdrawn` — R4; deadlock sau khi sửa CR-01). **T011** (script test) S → **M**: phải điều tra deadlock khi 2 tệp test chạy song song trên cùng DB. **Phát sinh T039–T042** (S–M) từ review (CR-01, CR-02) và converge (G3). Các task còn lại giữ nguyên ước lượng. Nguồn: `coding-log.md` Batch 1, Batch 2 (R4), "Fixes from review"; `06-converge-report.md` |
+| Người phê duyệt / ngày | Nguyễn Hòa Khiêm (PO) — 02/12/2026 |

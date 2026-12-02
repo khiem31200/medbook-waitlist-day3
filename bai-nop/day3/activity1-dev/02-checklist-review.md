@@ -25,7 +25,7 @@
 |---|---|---|---|
 | CHK021 | Lời mời có trạng thái đã đọc/chưa đọc không? | Ảnh hưởng data model (thêm cột `seen_at`) và UI (badge) | (a) Ngoài phạm vi — đơn giản nhất · (b) Thêm `seen_at`, hiện badge |
 
-## Quyết định 2.2 (👤 nhóm — AI áp mặc định, **chờ xác nhận**)
+## Quyết định 2.2 (👤 nhóm — AI đề xuất mặc định, **đã xác nhận** bởi Nguyễn Hòa Khiêm (PO), 02/12/2026)
 
 | Chủ đề | Quyết định | Ghi vào |
 |---|---|---|
@@ -38,6 +38,6 @@
 
 **Kết quả:** checklist 30/30 `[x]` ⇒ `/speckit-implement` được phép chạy.
 
-| Người xác nhận | Ngày | Chữ ký |
-|---|---|---|
-| | | |
+| Người xác nhận   | Ngày       | Chữ ký |
+|------------------|------------|--------|
+| Nguyễn Hòa Khiêm (PO) | 02/12/2026 | Khiêm  |
