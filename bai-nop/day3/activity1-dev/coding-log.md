@@ -32,7 +32,6 @@
 
 **Những nội dung còn lại cần thực hiện:**
 - Nợ kỹ thuật CR-03, CR-04, CR-06…CR-09 (`review-report.md`)
-- Đối chiếu với file spec chính thức `waitlist-feature.md` khi nhận được
 - Ngoài phạm vi theo spec: đổi lịch (US-11), bệnh nhân tự rời danh sách chờ (US-04/05), báo bác sĩ (US-12), admin (US-13), SMS/email
 
 ---

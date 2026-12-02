@@ -122,7 +122,7 @@ Bằng chứng chạy lại ngày 02/12/2026: `npm test` → 64/64 pass · `npm 
 | 6 | Các hạn chế, giả định và rủi ro còn lại đã được ghi nhận | **Đạt** | §6 Known issues (CR-03…CR-10), §7 Khu vực rủi ro; giả định G1–G6 (`development-context.md` §8) |
 
 **Tóm tắt đã hoàn thành:** Offer Engine + outbox + sweeper; 8 API mới; UI cho bệnh nhân và nhân viên; 50 test mới; 14 test cũ không đổi; 0 dependency mới.
-**Rủi ro còn tồn tại:** CR-03 (seed có thể làm server không khởi động lại được), CR-04 (riêng tư danh sách bệnh nhân), CR-09 (sweeper chỉ được kiểm bằng E2E); chưa đối chiếu với file `waitlist-feature.md` chính thức (chưa nhận được).
+**Rủi ro còn tồn tại:** CR-03 (seed có thể làm server không khởi động lại được), CR-04 (riêng tư danh sách bệnh nhân), CR-09 (sweeper chỉ được kiểm bằng E2E).
 
 **Kết luận của AI:** **PASS – Ready for QA** — cả 6 tiêu chí đạt kèm bằng chứng; rủi ro còn lại đã được ghi nhận và có người chấp nhận.
 

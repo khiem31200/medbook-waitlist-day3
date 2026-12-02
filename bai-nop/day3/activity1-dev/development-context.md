@@ -111,4 +111,4 @@ Ví dụ tham khảo: `doc/backend-flows.md` (luồng đặt/hủy), `context/bo
 ---
 
 **Phê duyệt chiến lược lập trình (👤):** Vũ Thành Huy (DEV) — 02/12/2026
-> Chiến lược được duyệt = §5 (Offer Engine gọi sau response + sweeper 15 s; mỗi sự kiện một giao dịch; outbox `skip locked`; thời gian theo `now()` của DB) **kèm điều chỉnh G6**. Tick ☐ → ☑ ở dòng trên và các cột "Xác nhận" G1–G6 khi đồng ý.
+> Chiến lược được duyệt = §5 (Offer Engine gọi sau response + sweeper 15 s; mỗi sự kiện một giao dịch; outbox `skip locked`; thời gian theo `now()` của DB) **kèm điều chỉnh G6**.
