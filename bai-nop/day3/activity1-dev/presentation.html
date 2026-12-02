@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedBook · Danh sách chờ — Buổi 3 Hoạt động 1</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --ink: #14212b; --muted: #5b6b78; --line: #dde3e8;
+    --brand: #0f6b5c; --brand-soft: #e3f2ee; --warn: #b42318; --warn-soft: #fdecea;
+    --amber: #a15c07; --amber-soft: #fef3e2; --blue: #1d4ed8; --blue-soft: #e7eefc;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #dfe5ea; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); }
+  .deck { height: 100%; display: grid; place-items: center; }
+  .slide {
+    display: none; width: min(96vw, calc(96vh * 16 / 9)); aspect-ratio: 16 / 9;
+    background: var(--bg); border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.15);
+    padding: 3.2% 4.2%; position: relative; overflow: hidden; font-size: min(1.55vw, 2.75vh);
+  }
+  .slide.active { display: flex; flex-direction: column; }
+  .kicker { color: var(--brand); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .72em; margin-bottom: .4em; }
+  h1 { font-size: 2.5em; margin: 0 0 .3em; line-height: 1.15; }
+  h2 { font-size: 1.75em; margin: 0 0 .6em; line-height: 1.2; }
+  h3 { font-size: 1.02em; margin: 0 0 .35em; }
+  p, li { line-height: 1.45; }
+  ul { margin: .2em 0; padding-left: 1.2em; }
+  .muted { color: var(--muted); }
+  .grid { display: grid; gap: 1em; flex: 1; min-height: 0; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .9em 1em; min-height: 0; }
+  .card.brand { border-left: 5px solid var(--brand); } .card.warn { border-left: 5px solid var(--warn); }
+  .card.amber { border-left: 5px solid var(--amber); } .card.blue { border-left: 5px solid var(--blue); }
+  .stat b { display: block; font-size: 2.2em; color: var(--brand); line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: .85em; }
+  table { width: 100%; border-collapse: collapse; font-size: .82em; }
+  th, td { text-align: left; padding: .38em .5em; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  code, .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; }
+  code { background: #eef1f4; padding: .05em .3em; border-radius: 4px; }
+  .pill { display: inline-block; padding: .1em .55em; border-radius: 999px; font-size: .78em; font-weight: 600; }
+  .ok { background: var(--brand-soft); color: var(--brand); } .bad { background: var(--warn-soft); color: var(--warn); }
+  .mid { background: var(--amber-soft); color: var(--amber); } .info { background: var(--blue-soft); color: var(--blue); }
+  .steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: .6em; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .7em; font-size: .85em; }
+  .step .n { width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 700; margin-bottom: .4em; }
+  .shot { width: 100%; border-radius: 8px; border: 1px solid var(--line); display: block; }
+  .timeline { display: flex; flex-direction: column; gap: .55em; }
+  .tl { display: grid; grid-template-columns: 2.2em 1fr; gap: .7em; align-items: start; }
+  .tl .dot { width: 2.2em; height: 2.2em; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; }
+  .foot { position: absolute; bottom: 2.2%; left: 4.2%; right: 4.2%; display: flex; justify-content: space-between; color: var(--muted); font-size: .62em; }
+  .title-slide { justify-content: center; background: linear-gradient(135deg, #0f6b5c 0%, #0b4f44 100%); color: #fff; }
+  .title-slide .kicker, .title-slide .muted { color: #bfe3da; }
+  .title-slide .foot { color: #bfe3da; }
+  svg text { font-family: "Segoe UI", system-ui, sans-serif; }
+  .nav { position: fixed; bottom: 12px; right: 16px; display: flex; gap: 6px; }
+  .nav button { border: 0; background: rgba(20,33,43,.75); color: #fff; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--brand); transition: width .2s; }
+  @media print {
+    body { background: #fff; } .nav, .progress { display: none; }
+    .slide { display: flex !important; flex-direction: column; page-break-after: always; box-shadow: none; width: 100%; border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<main class="deck">
+
+<!-- 1 -->
+<section class="slide title-slide">
+  <div class="kicker">Buổi 3 · Hoạt động 1 — AI-Driven Development</div>
+  <h1>MedBook: Quản lý linh hoạt<br>danh sách chờ</h1>
+  <p style="font-size:1.15em;max-width:70%">Từ Specification Package đến Development Package sẵn sàng bàn giao QA — với Spec-Kit + Coding Agent, con người kiểm soát ở mọi cổng.</p>
+  <p class="muted" style="margin-top:2em">Repo <span class="mono">medbook-waitlist-day3</span> · nhánh <span class="mono">feature/waitlist</span> · 02/12/2026</p>
+  <div class="foot"><span>MedBook × Spec-Kit</span><span>1</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="kicker">Bài toán</div>
+  <h2>Slot trống đột ngột → nhân viên gọi điện từng người</h2>
+  <div class="grid g2">
+    <div class="card warn">
+      <h3>Hiện tại</h3>
+      <ul>
+        <li>Bệnh nhân hủy lịch ⇒ slot bỏ phí</li>
+        <li>Nhân viên gọi/nhắn thủ công theo danh sách giấy</li>
+        <li>Thứ tự mời không minh bạch, dễ mời trùng</li>
+      </ul>
+    </div>
+    <div class="card brand">
+      <h3>Tính năng mới</h3>
+      <ul>
+        <li>Slot trống ⇒ hệ thống <b>tự chọn 1 người phù hợp nhất</b> (ưu tiên y tế → thời gian chờ → chuyên khoa/bác sĩ)</li>
+        <li>Lời mời có hạn <b>15 phút</b>, đếm ngược trong ứng dụng</li>
+        <li>Từ chối / không phản hồi ⇒ <b>tự chuyển người kế tiếp</b></li>
+        <li>Chống xung đột lịch, nhân viên theo dõi được toàn bộ</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Nguồn: context/yeu-cau-chuc-nang-moi.md · bai-nop/day2</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="kicker">Quy trình</div>
+  <h2>6 bước — mỗi bước một file output</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><b>Plan & Tasks</b><br><span class="muted">tasks.md · analyze · task-plan.md</span></div>
+    <div class="step"><div class="n">2</div><b>Build Context</b><br><span class="muted">checklist 30/30 · dev-context.md</span></div>
+    <div class="step"><div class="n">3</div><b>Implement</b><br><span class="muted">3 đợt · coding-log.md</span></div>
+    <div class="step"><div class="n">4</div><b>Test</b><br><span class="muted">waitlist.test.js · unit-test-report.md</span></div>
+    <div class="step"><div class="n">5</div><b>AI Review</b><br><span class="muted">review-report.md · sửa FIX NOW</span></div>
+    <div class="step"><div class="n">6</div><b>Quality Gate</b><br><span class="muted">api-spec · handoff · quality-gate.md</span></div>
+  </div>
+  <div class="grid g4" style="margin-top:1.2em;flex:0">
+    <div class="card stat"><b>42</b><span>task hoàn thành</span></div>
+    <div class="card stat"><b>49</b><span>tiêu chí chấp nhận (AC)</span></div>
+    <div class="card stat"><b>64/64</b><span>test xanh (14 cũ + 50 mới)</span></div>
+    <div class="card stat"><b>0</b><span>dependency mới · lỗi lint</span></div>
+  </div>
+  <p class="muted" style="margin-top:.8em">Bước 0: chưa có Spec-Kit ⇒ dựng Specification Package theo Phụ lục A từ tài liệu Buổi 2 (constitution I–VIII, spec, plan, data-model, contracts, checklist).</p>
+  <div class="foot"><span>bai-nop/day3/activity1-dev/</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="kicker">Bước 1 — Plan & Task Decomposition</div>
+  <h2>Analyze bắt lỗi tài liệu trước khi viết dòng code nào</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>/speckit-analyze — lần 1</h3>
+      <table>
+        <tr><th>ID</th><th>Mức</th><th>Vấn đề</th></tr>
+        <tr><td>A1</td><td><span class="pill bad">CRITICAL</span></td><td>AC-08.5 (riêng tư lời mời) không có task test — vi phạm VIII</td></tr>
+        <tr><td>A2</td><td><span class="pill bad">CRITICAL</span></td><td>Công tắc rollback không có AC ⇒ không test</td></tr>
+        <tr><td>A3</td><td><span class="pill mid">HIGH</span></td><td>AC-02.10 "lỗi giữa chừng" không kiểm thử được</td></tr>
+        <tr><td>A4</td><td><span class="pill mid">HIGH</span></td><td>Route decline nằm sai đợt</td></tr>
+      </table>
+      <p class="muted" style="margin-top:.5em">Sửa chỉ ở spec/tasks (Nguyên tắc VII) ⇒ lần 2: <b>CRITICAL 0 · HIGH 0</b></p>
+    </div>
+    <div class="card brand">
+      <h3>Coding Plan — 3 đợt</h3>
+      <div class="timeline">
+        <div class="tl"><div class="dot" style="background:#0f6b5c">1</div><div><b>Dữ liệu & chọn ứng viên</b><br><span class="muted">migration, repository, Offer Engine, API danh sách chờ</span></div></div>
+        <div class="tl"><div class="dot" style="background:#1d4ed8">2</div><div><b>Kích hoạt & phản hồi</b><br><span class="muted">hook sau commit, accept/decline, xung đột, tranh chấp</span></div></div>
+        <div class="tl"><div class="dot" style="background:#a15c07">3</div><div><b>Hết hạn, API theo dõi, UI</b><br><span class="muted">sweeper, màn hình nhân viên & bệnh nhân</span></div></div>
+      </div>
+      <p class="muted" style="margin-top:.6em">Rủi ro nêu trước: đồng thời · múi giờ (HT-GAP-23) · trùng lịch (HT-GAP-03)</p>
+    </div>
+  </div>
+  <div class="foot"><span>01-analyze-report.md · task-plan.md</span><span>4</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="kicker">Bước 2 — Build Context</div>
+  <h2>Ngữ cảnh đúng · đủ · có nguồn</h2>
+  <div class="grid g3">
+    <div class="card">
+      <h3>Checklist chất lượng yêu cầu</h3>
+      <p><b>29/30</b> mục đáp ứng có bằng chứng; <b>1</b> mục cần con người quyết (trạng thái đã đọc/chưa đọc) ⇒ chốt <i>ngoài phạm vi</i> ⇒ <b>30/30</b>.</p>
+      <p class="muted">/speckit-implement từ chối chạy nếu còn mục chưa tick.</p>
+    </div>
+    <div class="card">
+      <h3>dev-context.md</h3>
+      <ul>
+        <li>20 tham chiếu <code>file:line</code> từ code thật</li>
+        <li>12 BR mới + 9 HT-BR cũ không được làm sai</li>
+        <li>8 nguyên tắc áp cụ thể cho task</li>
+        <li>Quy ước rút từ code cũ (lỗi tiếng Việt, <code>{ data }</code>, SQL <code>$n</code>)</li>
+      </ul>
+    </div>
+    <div class="card amber">
+      <h3>Quyết định đã chốt (từ DA Buổi 2)</h3>
+      <ul>
+        <li>Không giữ chỗ khi đang mời</li>
+        <li>Từ chối/hết hạn ⇒ không mời lại đúng slot đó</li>
+        <li>Trùng giờ = khoảng nửa mở, liền kề không trùng</li>
+        <li>Giờ khám theo <code>Asia/Ho_Chi_Minh</code></li>
+      </ul>
+      <p class="muted">⚠ Nhóm cần xác nhận</p>
+    </div>
+  </div>
+  <div class="foot"><span>02-checklist-review.md · dev-context.md</span><span>5</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="kicker">Kiến trúc — Option B</div>
+  <h2>Offer Engine trong tiến trình + outbox trong PostgreSQL</h2>
+  <svg viewBox="0 0 1000 360" style="width:100%;flex:1;min-height:0">
+    <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6b78"/></marker></defs>
+    <g font-size="15">
+      <rect x="10" y="30" width="190" height="62" rx="8" fill="#fff" stroke="#dde3e8"/><text x="105" y="57" text-anchor="middle" font-weight="600">Hủy lịch</text><text x="105" y="78" text-anchor="middle" fill="#5b6b78" font-size="12">appointmentService</text>
+      <rect x="10" y="112" width="190" height="62" rx="8" fill="#fff" stroke="#dde3e8"/><text x="105" y="139" text-anchor="middle" font-weight="600">Mở lại slot</text><text x="105" y="160" text-anchor="middle" fill="#5b6b78" font-size="12">slotService (giao dịch mới)</text>
+      <rect x="10" y="194" width="190" height="62" rx="8" fill="#fff" stroke="#dde3e8"/><text x="105" y="221" text-anchor="middle" font-weight="600">Từ chối / hết hạn</text><text x="105" y="242" text-anchor="middle" fill="#5b6b78" font-size="12">offerService · sweeper</text>
+      <rect x="290" y="100" width="210" height="86" rx="8" fill="#e7eefc" stroke="#1d4ed8"/><text x="395" y="133" text-anchor="middle" font-weight="700" fill="#1d4ed8">slot_release_events</text><text x="395" y="155" text-anchor="middle" font-size="12" fill="#1d4ed8">outbox · ghi CÙNG giao dịch</text><text x="395" y="173" text-anchor="middle" font-size="12" fill="#1d4ed8">for update skip locked</text>
+      <line x1="200" y1="61" x2="288" y2="125" stroke="#5b6b78" stroke-width="2" marker-end="url(#ar)"/>
+      <line x1="200" y1="143" x2="288" y2="143" stroke="#5b6b78" stroke-width="2" marker-end="url(#ar)"/>
+      <line x1="200" y1="225" x2="288" y2="163" stroke="#5b6b78" stroke-width="2" marker-end="url(#ar)"/>
+      <rect x="590" y="88" width="200" height="110" rx="8" fill="#e3f2ee" stroke="#0f6b5c"/><text x="690" y="120" text-anchor="middle" font-weight="700" fill="#0f6b5c">Offer Engine</text><text x="690" y="142" text-anchor="middle" font-size="12" fill="#0f6b5c">khóa slot → kiểm tra lead time</text><text x="690" y="160" text-anchor="middle" font-size="12" fill="#0f6b5c">→ chọn ứng viên → tạo lời mời</text><text x="690" y="180" text-anchor="middle" font-size="12" fill="#0f6b5c">offered · no_candidate · skipped</text>
+      <line x1="500" y1="143" x2="588" y2="143" stroke="#5b6b78" stroke-width="2" marker-end="url(#ar)"/>
+      <rect x="840" y="100" width="150" height="86" rx="8" fill="#fff" stroke="#dde3e8"/><text x="915" y="133" text-anchor="middle" font-weight="700">slot_offers</text><text x="915" y="155" text-anchor="middle" font-size="12" fill="#5b6b78">pending · hạn 15'</text><text x="915" y="173" text-anchor="middle" font-size="12" fill="#5b6b78">1 pending / slot</text>
+      <line x1="790" y1="143" x2="838" y2="143" stroke="#5b6b78" stroke-width="2" marker-end="url(#ar)"/>
+      <rect x="560" y="250" width="260" height="70" rx="8" fill="#fef3e2" stroke="#a15c07"/><text x="690" y="279" text-anchor="middle" font-weight="700" fill="#a15c07">Kích hoạt</text><text x="690" y="300" text-anchor="middle" font-size="12" fill="#a15c07">kick() sau response · sweeper mỗi 15s</text>
+      <line x1="690" y1="250" x2="690" y2="200" stroke="#a15c07" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+      <text x="915" y="230" text-anchor="middle" font-size="13" fill="#14212b">Bệnh nhân chấp nhận</text><text x="915" y="250" text-anchor="middle" font-size="12" fill="#5b6b78">khóa mục chờ → slot → lời mời</text>
+      <line x1="915" y1="188" x2="915" y2="214" stroke="#5b6b78" stroke-width="2" marker-end="url(#ar)"/>
+    </g>
+  </svg>
+  <p class="muted">Service cũ chỉ thêm <b>1 lệnh ghi outbox</b> — response không đổi (Nguyên tắc I). Engine không giữ trạng thái trong bộ nhớ ⇒ chịu được khởi động lại. Tắt bằng <code>OFFER_ENGINE_ENABLED=false</code>.</p>
+  <div class="foot"><span>research.md (A 3,15 · <b>B 3,90</b> · C 2,35) · plan.md</span><span>6</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="kicker">Bước 3 — Implement</div>
+  <h2>3 đợt, mỗi đợt: diff → test → lint → log → commit</h2>
+  <div class="grid g2">
+    <div class="card">
+      <table>
+        <tr><th>Đợt</th><th>Nội dung chính</th><th>Test</th></tr>
+        <tr><td>1</td><td>3 bảng, 3 unique index, 4 repository mới, Engine chọn ứng viên, API danh sách chờ</td><td><b>31</b>/31</td></tr>
+        <tr><td>2</td><td>Ghi sự kiện khi hủy/mở lại, accept/decline, chống trùng giờ, tranh chấp slot</td><td><b>53</b>/53</td></tr>
+        <tr><td>3</td><td>Sweeper hết hạn, API theo dõi, UI bệnh nhân & nhân viên</td><td><b>62</b>/62</td></tr>
+      </table>
+      <p class="muted" style="margin-top:.5em">Review của dev mỗi đợt: <code>pg</code> trả <code>date</code> thành JS Date (lệch ngày) · test múi giờ thiếu đối chứng · rollback làm mất trạng thái <code>withdrawn</code>.</p>
+    </div>
+    <div class="card warn">
+      <h3>Bước 3.2 — lỗi thật: <span class="mono">deadlock detected</span></h3>
+      <p>Lần chạy đầu: <b>14 test cũ đỏ</b> cùng lúc.</p>
+      <p><b>Nguyên nhân gốc:</b> <code>node --test</code> chạy 2 tệp test song song trên <b>cùng một DB</b>; cả hai <code>truncate … cascade</code> 9 bảng trong hook <code>before</code> ⇒ khóa chéo.</p>
+      <p><b>Sửa:</b> <code>--test-concurrency=1</code>.<br>Không xóa test · không nới assertion · không đổi 14 test cũ.</p>
+    </div>
+  </div>
+  <div class="foot"><span>coding-log.md</span><span>7</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="kicker">Demo — UI thật trên localhost:4300</div>
+  <h2>Bệnh nhân nhận lời mời · Nhân viên theo dõi</h2>
+  <div class="grid g2">
+    <div class="card" style="padding:.5em"><img class="shot" src="assets/ui-patient-offer.jpg" alt="Thẻ lời mời khám của bệnh nhân có đếm ngược và nút Chấp nhận/Từ chối"><p class="muted" style="margin:.4em 0 0">Thẻ "Lời mời khám": đếm ngược theo giờ máy chủ, chọn hình thức, Chấp nhận / Từ chối</p></div>
+    <div class="card" style="padding:.5em"><img class="shot" src="assets/ui-staff-waitlist.jpg" alt="Màn hình danh sách chờ của nhân viên"><p class="muted" style="margin:.4em 0 0">Danh sách chờ theo thứ tự xét chọn · lời mời đã gửi · slot được giải phóng</p></div>
+  </div>
+  <p class="muted">Kịch bản: staff thêm An (khẩn cấp) → Linh đặt rồi hủy → An thấy lời mời → Chấp nhận → có lịch. Ép hết hạn ⇒ sweeper mời người kế tiếp sau 1 chu kỳ.</p>
+  <div class="foot"><span>dev-handoff.md §2</span><span>8</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="kicker">Bước 4 — Test</div>
+  <h2>Kiểm thử từ AC, không từ code</h2>
+  <div class="grid g4" style="flex:0">
+    <div class="card stat"><b>49/49</b><span>AC có test (0 bỏ trống)</span></div>
+    <div class="card stat"><b>5</b><span>test đồng thời — kỳ vọng đúng 1 thành công</span></div>
+    <div class="card stat"><b>88%</b><span>coverage dòng toàn repo</span></div>
+    <div class="card stat"><b>96%</b><span>coverage Offer Engine</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:1em">
+    <div class="card">
+      <h3>Các nhóm tình huống</h3>
+      <p><span class="pill ok">Luồng thuận</span> <span class="pill info">Biên</span> <span class="pill mid">Không hợp lệ</span> <span class="pill bad">Hết hạn</span> <span class="pill ok">Đồng thời</span> <span class="pill info">Quyền sở hữu</span></p>
+      <ul>
+        <li>Danh sách trống · tất cả từ chối · trùng/liền kề lịch</li>
+        <li>Slot còn &lt; 30 phút · slot đã qua · khởi động lại</li>
+        <li>Chấp nhận vs đặt trực tiếp · chấp nhận vs sweeper</li>
+      </ul>
+    </div>
+    <div class="card amber">
+      <h3>Test AI phải sửa</h3>
+      <p><b>AC-01.9</b>: bản đầu vẫn xanh kể cả khi code so sánh nhầm theo UTC ⇒ thêm slot đối chứng "còn 2 giờ ⇒ phải được mời" để bắt lỗi lệch 7 giờ (HT-GAP-23).</p>
+      <p><b>AC-07.5</b>: bỏ bước SQL thừa không thuộc Given.</p>
+    </div>
+  </div>
+  <div class="foot"><span>unit-test-report.md · tests/waitlist.test.js</span><span>9</span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="kicker">Bước 5 — AI Code Review</div>
+  <h2>Review bắt lỗi mà 62 test xanh bỏ sót</h2>
+  <div class="grid g2">
+    <div class="card warn">
+      <h3>CR-01 <span class="pill bad">High · FIX NOW</span> — một mục chờ, hai lịch hẹn</h3>
+      <p>Bệnh nhân được giữ 2 lời mời không trùng giờ. Chấp nhận lời mời 1 ⇒ mục chờ <code>fulfilled</code>, nhưng lời mời 2 vẫn <code>pending</code> ⇒ chấp nhận tiếp được ⇒ chiếm 2 slot.</p>
+      <div class="timeline" style="margin-top:.6em">
+        <div class="tl"><div class="dot" style="background:#b42318">1</div><div>Viết test tái hiện ⇒ <b>đỏ</b>: lần 2 trả <code>200</code> thay vì <code>409</code></div></div>
+        <div class="tl"><div class="dot" style="background:#a15c07">2</div><div>Sửa spec/plan/tasks <b>trước</b> (VII) ⇒ sửa code</div></div>
+        <div class="tl"><div class="dot" style="background:#b42318">3</div><div>Test đồng thời ⇒ <b>500</b> 1/5 vòng: <b>deadlock</b> (khóa FK KEY SHARE đụng FOR UPDATE)</div></div>
+        <div class="tl"><div class="dot" style="background:#0f6b5c">4</div><div>Đổi thứ tự khóa: mục chờ → slot → lời mời ⇒ <b>64/64</b>, 3 lần liên tiếp</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Tổng hợp 10 phát hiện</h3>
+      <table>
+        <tr><th>Loại</th><th>Số</th><th>Xử lý</th></tr>
+        <tr><td><span class="pill bad">High</span></td><td>1</td><td>Đã sửa (CR-01)</td></tr>
+        <tr><td><span class="pill mid">Medium</span></td><td>3</td><td>CR-02 sửa (giờ UTC trên UI); CR-03, CR-04 → tech debt</td></tr>
+        <tr><td><span class="pill info">Low/Info</span></td><td>6</td><td>Tech debt</td></tr>
+      </table>
+      <h3 style="margin-top:.8em">Bảo mật</h3>
+      <p class="muted">Không SQL injection · A không phản hồi được lời mời của B · 1 slot không có 2 lịch · sweeper chạy chồng an toàn (skip locked + unique index)</p>
+    </div>
+  </div>
+  <div class="foot"><span>review-report.md</span><span>10</span></div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="kicker">Bước 6 — Development Quality Gate</div>
+  <h2>7/7 tiêu chí có bằng chứng · đề xuất PASS có điều kiện</h2>
+  <div class="grid g2">
+    <div class="card">
+      <table>
+        <tr><th>Tiêu chí</th><th>KQ</th></tr>
+        <tr><td>Đáp ứng yêu cầu & AC (42/42 task, 49/49 AC)</td><td><span class="pill ok">Met</span></td></tr>
+        <tr><td>Unit test đạt (64/64)</td><td><span class="pill ok">Met</span></td></tr>
+        <tr><td>Coverage (88% · module mới ≥ 94%)</td><td><span class="pill ok">Met*</span></td></tr>
+        <tr><td>Review xong, không Critical/High mở</td><td><span class="pill ok">Met</span></td></tr>
+        <tr><td>Chuẩn code & constitution I–VIII, lint 0</td><td><span class="pill ok">Met</span></td></tr>
+        <tr><td>Bảo mật</td><td><span class="pill ok">Met*</span></td></tr>
+        <tr><td>Tài liệu & bàn giao, 0 dependency mới</td><td><span class="pill ok">Met</span></td></tr>
+      </table>
+    </div>
+    <div class="card amber">
+      <h3>Điều kiện để PASS chính thức 👤</h3>
+      <ul>
+        <li>Nhóm xác nhận các quyết định AI đề xuất (Clarifications, cột Decision)</li>
+        <li>Chấp nhận <b>CR-03</b> là tech debt: seed có thể làm crash khi khởi động lại (HT-GAP-01) — nếu không ⇒ FAIL, quay lại 5.2</li>
+        <li>Ký "Final decision (Human)"</li>
+      </ul>
+      <h3 style="margin-top:.8em">Converge phát hiện thêm</h3>
+      <p class="muted">Nhãn UI cho lý do <code>withdrawn</code> còn thiếu ⇒ T042 · report test lệch số lượng ⇒ đã cập nhật</p>
+    </div>
+  </div>
+  <div class="foot"><span>quality-gate.md · 06-converge-report.md</span><span>11</span></div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="kicker">Tổng kết</div>
+  <h2>Bài học từ Hoạt động 1</h2>
+  <div class="grid g3">
+    <div class="card brand"><h3>Ngữ cảnh quyết định chất lượng</h3><p>Context không nói rõ "một mục chờ giữ nhiều lời mời" ⇒ AI sinh lỗi CR-01. Context thiếu cảnh báo kiểu <code>date</code> của <code>pg</code> ⇒ suýt lệch ngày.</p></div>
+    <div class="card blue"><h3>Tài liệu trước, code sau</h3><p>Analyze sửa 2 CRITICAL trên giấy. Mọi thay đổi thiết kế (AC-02.12, thứ tự khóa) vào spec/plan trước khi sửa code.</p></div>
+    <div class="card amber"><h3>Test đồng thời là bắt buộc</h3><p>Cả 3 lỗi khó nhất (deadlock giữa tệp test, deadlock trong bản sửa, tranh chấp slot) chỉ lộ ra khi chạy song song nhiều vòng.</p></div>
+    <div class="card"><h3>Review ≠ Test</h3><p>62 test xanh vẫn còn lỗi nghiệp vụ; UI thật mới lộ giờ UTC.</p></div>
+    <div class="card"><h3>Con người quyết định</h3><p>AI đề xuất PASS có điều kiện; các mục 👤 trong 6 file vẫn chờ nhóm ký.</p></div>
+    <div class="card"><h3>Prompt cần ràng buộc & điểm dừng</h3><p>Prompt sửa lỗi thiếu "thứ tự khóa" + "chạy đồng thời nhiều vòng" ⇒ phải làm lại.</p></div>
+  </div>
+  <div class="foot"><span>quality-gate.md §6</span><span>12</span></div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <div class="kicker">Bàn giao</div>
+  <h2>Development Package cho QA (Hoạt động 2)</h2>
+  <div class="grid g2">
+    <div class="card">
+      <table>
+        <tr><th>Tệp</th><th>Nội dung</th></tr>
+        <tr><td><code>task-plan.md</code></td><td>Coding Plan · 3 đợt · Team decision</td></tr>
+        <tr><td><code>dev-context.md</code></td><td>Ngữ cảnh phát triển (AI-ready)</td></tr>
+        <tr><td><code>coding-log.md</code></td><td>Vòng lặp AI ↔ dev, 3 đợt + sửa từ review</td></tr>
+        <tr><td><code>unit-test-report.md</code></td><td>AC → test · coverage</td></tr>
+        <tr><td><code>review-report.md</code></td><td>10 phát hiện · FIX NOW / TECH DEBT</td></tr>
+        <tr><td><code>api-specification.md</code></td><td>8 API mới + 2 API cũ đổi hành vi</td></tr>
+        <tr><td><code>dev-handoff.md</code></td><td>Cách chạy · vùng rủi ro · tech debt</td></tr>
+        <tr><td><code>quality-gate.md</code></td><td>7 tiêu chí · quyết định cuối</td></tr>
+      </table>
+    </div>
+    <div class="card brand">
+      <h3>QA nên tập trung</h3>
+      <ol>
+        <li>Đồng thời: 2 người cùng lấy 1 slot; chấp nhận đúng lúc hết hạn</li>
+        <li>Thời gian: slot sát giờ, 00:00–07:00 giờ VN, máy lệch giờ</li>
+        <li>Quyền: A thao tác lời mời của B; id lạ</li>
+        <li>Hồi quy: hủy / chặn / mở lại / đặt lịch</li>
+        <li>Khởi động lại server (CR-03)</li>
+      </ol>
+      <p class="muted" style="margin-top:.8em">Chạy: <code>docker compose up db -d</code> → <code>npm ci</code> → <code>npm test</code> → <code>npm start</code></p>
+    </div>
+  </div>
+  <div class="foot"><span>Cảm ơn! · Hỏi & đáp</span><span>13</span></div>
+</section>
+
+</main>
+<div class="nav"><button id="prev" aria-label="Slide trước">←</button><button id="next" aria-label="Slide sau">→</button></div>
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  let index = Math.min(Math.max(Number(location.hash.slice(1)) - 1 || 0, 0), slides.length - 1);
+  function show(i) {
+    index = Math.min(Math.max(i, 0), slides.length - 1);
+    slides.forEach((s, k) => s.classList.toggle("active", k === index));
+    document.getElementById("progress").style.width = `${((index + 1) / slides.length) * 100}%`;
+    history.replaceState(null, "", `#${index + 1}`);
+  }
+  document.addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(index + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(index - 1); }
+    if (e.key === "Home") show(0);
+    if (e.key === "End") show(slides.length - 1);
+  });
+  document.getElementById("prev").onclick = () => show(index - 1);
+  document.getElementById("next").onclick = () => show(index + 1);
+  show(index);
+</script>
+</body>
+</html>
