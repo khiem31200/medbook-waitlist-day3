@@ -41,4 +41,22 @@ router.get("/patients", ...staffOnly, async (req, res, next) => {
   }
 });
 
+// API-07 (US-08, US-09)
+router.get("/offers", ...staffOnly, async (req, res, next) => {
+  try {
+    res.json({ data: await waitlistService.listOffers({ status: req.query.status }) });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// API-08 (US-09)
+router.get("/slot-releases", ...staffOnly, async (req, res, next) => {
+  try {
+    res.json({ data: await waitlistService.listReleases({ outcome: req.query.outcome }) });
+  } catch (error) {
+    next(error);
+  }
+});
+
 module.exports = router;

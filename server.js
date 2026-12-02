@@ -8,6 +8,7 @@ const doctorRoutes = require("./src/routes/doctors.routes");
 const appointmentRoutes = require("./src/routes/appointments.routes");
 const waitlistRoutes = require("./src/routes/waitlist.routes");
 const offerRoutes = require("./src/routes/offers.routes");
+const offerSweeper = require("./src/jobs/offerSweeper");
 
 const PORT = Number(process.env.PORT || 4300);
 
@@ -56,6 +57,7 @@ async function start() {
   app.listen(PORT, () => {
     console.log(`MedBook đang chạy tại http://localhost:${PORT}`);
   });
+  offerSweeper.start();
 }
 
 if (require.main === module) {

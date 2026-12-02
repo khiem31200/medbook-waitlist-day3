@@ -90,3 +90,52 @@ npm run lint → 0 lỗi
 - Ghi chú: ______________________________________________
 
 **Commit:** `feat(waitlist): batch 2`
+
+---
+
+## Batch 3 — Hết hạn (sweeper), API theo dõi, UI
+
+**Task hoàn thành:** T025–T027 (phần còn lại: AC-07.2, 07.5–07.8), T029, T030, T032–T038. `tasks.md`: 38/38 `[X]`.
+
+### AI đã sinh
+| Tệp | Thay đổi |
+|---|---|
+| `src/services/offerService.js` | `expireDue`, `withdrawStale`, `runCycle` (hết hạn → rút → mời tiếp); tôn trọng `OFFER_ENGINE_ENABLED` |
+| `src/jobs/offerSweeper.js` *(mới)* | `setInterval` theo `OFFER_SWEEP_INTERVAL_SECONDS`, cờ `running` chống chạy chồng, `unref()`, chạy ngay 1 lần khi khởi động (AC-07.8), lỗi chỉ log |
+| `server.js` | `offerSweeper.start()` trong `start()` — test không gọi `start()` nên không có timer nền |
+| `src/services/waitlistService.js`, `src/routes/waitlist.routes.js` | `GET /api/offers`, `GET /api/slot-releases` (validate filter ⇒ 400) |
+| `public/js/views/offers.js` *(mới)* | Thẻ lời mời: đếm ngược theo giờ **máy chủ** (`serverNow` bù lệch đồng hồ), chọn hình thức, Chấp nhận/Từ chối, khóa nút khi hết giờ |
+| `public/js/views/waitlist.js` *(mới)* | Form thêm (bác sĩ lọc theo chuyên khoa, "Bất kỳ"), bảng danh sách chờ, bảng lời mời, bảng slot được giải phóng (tô đỏ "Không còn ứng viên") |
+| `public/index.html`, `public/js/main.js`, `public/styles.css` | 2 panel + 2 chỉ số mới, mục điều hướng "Lời mời"/"Danh sách chờ" |
+| `MEDBOOK.md` | Bảng API mới + biến môi trường |
+| `tests/waitlist.test.js` | +9 test: AC-07.2, 07.5, 07.6 (5 vòng đồng thời), 07.7 (3 tiến trình xử lý song song), 07.8, AC-08.1–08.4 |
+
+### Lập trình viên phát hiện khi review
+| # | Phát hiện | Loại | Yêu cầu đổi & lý do |
+|---|---|---|---|
+| R8 | Test AC-07.5(b) có một lệnh SQL thừa (đặt lại `pending` cho lời mời vốn đã `pending`) | Phong cách test | Xóa — test phải mô tả đúng Given của AC, không thêm bước vô nghĩa |
+| R9 | Kiểm tra UI thật (Chrome, `localhost:4300`): cột "Đăng ký lúc" hiển thị giờ **UTC** (12:28) trong khi "Gửi lúc" hiển thị giờ địa phương (19:28) — do `to_char(timestamptz)` chạy trong phiên DB múi giờ UTC (giống `appointments.createdAt` cũ, HT-GAP-23) | Thời gian / UX | Ghi vào `review-report.md` để quyết định (không tự sửa — đụng quy ước hiển thị cũ) |
+| R10 | Đếm ngược ban đầu dùng đồng hồ máy người dùng ⇒ lệch nếu máy sai giờ | Logic | Dùng `serverNow` để bù lệch (`clockSkewMs`) |
+
+### Kiểm tra end-to-end (server thật, `OFFER_SWEEP_INTERVAL_SECONDS=3`)
+```text
+staff tạo slot ngày mai → staff thêm An (urgent, Tim mạch)
+Linh đặt rồi hủy       → sự kiện cancel → offered (kick ngay sau response)
+An GET /my-offers      → 1 lời mời pending, hạn 15 phút
+An accept (online)     → lịch booked, type online
+Ép lời mời của Huy hết hạn → sau 1 chu kỳ: Huy expired, Nhi pending   ✅ sweeper chuyển lượt
+UI: ảnh assets/ui-patient-offer.jpg, assets/ui-staff-waitlist.jpg
+```
+
+### Kết quả
+```text
+npm test   → tests 62 · pass 62 · fail 0   (14 cũ + 48 mới)
+npm run lint → 0 lỗi
+```
+
+### Developer decisions (👤)
+- [ ] Chấp nhận UI tối thiểu (chưa responsive kỹ trên mobile)
+- [ ] Quyết định R9 (múi giờ hiển thị) — xem `review-report.md`
+- Ghi chú: ______________________________________________
+
+**Commit:** `feat(waitlist): batch 3`

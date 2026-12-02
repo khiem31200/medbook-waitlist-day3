@@ -79,6 +79,29 @@ async function processReleases() {
   return outcomes;
 }
 
+/* ───── Sweeper cycle (US-07; FR-013) ───── */
+
+/** AC-07.2: hết hạn lời mời quá hạn và ghi sự kiện "expired" (một câu lệnh nguyên tử). */
+async function expireDue() {
+  return offerRepository.expireDueWithEvents();
+}
+
+/** BR-11 / AC-07.5: rút lời mời khi slot không còn trống. */
+async function withdrawStale() {
+  return offerRepository.withdrawStale();
+}
+
+/** Một vòng quét: hết hạn → rút → mời người kế tiếp. Chỉ đọc trạng thái từ DB (AC-07.8). */
+async function runCycle() {
+  if (!getConfig().offerEngineEnabled) {
+    return { expired: 0, withdrawn: 0, outcomes: [] };
+  }
+  const expired = await expireDue();
+  const withdrawn = await withdrawStale();
+  const outcomes = await processReleases();
+  return { expired, withdrawn, outcomes };
+}
+
 /* ───── Kick: chạy Engine ngay sau response của luồng gọi (FR-004) ───── */
 
 let inFlight = Promise.resolve();
@@ -210,4 +233,14 @@ async function listMyOffers(patientId) {
   return offers.map(toPatientView);
 }
 
-module.exports = { processReleases, kick, idle, accept, decline, listMyOffers };
+module.exports = {
+  processReleases,
+  expireDue,
+  withdrawStale,
+  runCycle,
+  kick,
+  idle,
+  accept,
+  decline,
+  listMyOffers,
+};

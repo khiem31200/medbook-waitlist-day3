@@ -152,6 +152,7 @@
             <div><dt>Bác sĩ hiển thị</dt><dd id="doctorMetric">0</dd></div>
             <div><dt>Lịch của tôi</dt><dd id="myAppointmentMetric">0</dd></div>
             <div><dt>Khung giờ trống</dt><dd id="patientSlotMetric">0</dd></div>
+            <div><dt>Lời mời đang chờ</dt><dd id="myOfferMetric">0</dd></div>
           </dl>
 
           <div class="cols">
@@ -188,6 +189,17 @@
             </section>
           </div>
 
+          <section id="offerPanel" class="panel">
+            <header class="panel-head">
+              <div>
+                <h2>Lời mời khám</h2>
+                <p>Khi có khung giờ phù hợp vừa trống, bạn được mời trước. Hãy phản hồi trước khi hết hạn.</p>
+              </div>
+              <button id="refreshMyOffers" class="btn btn--quiet" type="button">Tải lại</button>
+            </header>
+            <div id="myOffers" class="rail-wrap"></div>
+          </section>
+
           <section class="panel">
             <header class="panel-head">
               <div>
@@ -206,6 +218,7 @@
             <div><dt>Lịch trong ngày</dt><dd id="staffAppointmentMetric">0</dd></div>
             <div><dt>Khung giờ trống</dt><dd id="availableSlotMetric">0</dd></div>
             <div><dt>Bác sĩ</dt><dd id="staffDoctorMetric">0</dd></div>
+            <div><dt>Đang chờ</dt><dd id="waitingMetric">0</dd></div>
           </dl>
 
           <div class="cols">
@@ -255,6 +268,63 @@
               </form>
 
               <div id="manageSlots" class="rail-wrap"></div>
+            </section>
+          </div>
+
+          <section id="waitlistPanel" class="panel">
+            <header class="panel-head">
+              <div>
+                <h2>Danh sách chờ</h2>
+                <p>Khi một khung giờ trống, hệ thống tự mời người phù hợp nhất theo thứ tự bên dưới.</p>
+              </div>
+              <button id="refreshWaitlist" class="btn btn--quiet" type="button">Tải lại</button>
+            </header>
+
+            <form id="waitlistForm" class="wl-form">
+              <label class="field">
+                <span class="field-label">Bệnh nhân</span>
+                <select id="waitPatient"></select>
+              </label>
+              <label class="field">
+                <span class="field-label">Chuyên khoa</span>
+                <select id="waitSpecialization"></select>
+              </label>
+              <label class="field">
+                <span class="field-label">Bác sĩ</span>
+                <select id="waitDoctor"></select>
+              </label>
+              <label class="field">
+                <span class="field-label">Mức ưu tiên</span>
+                <select id="waitPriority">
+                  <option value="urgent">Khẩn cấp</option>
+                  <option value="high">Cao</option>
+                  <option value="normal" selected>Bình thường</option>
+                </select>
+              </label>
+              <button type="submit" class="btn btn--primary">Thêm vào danh sách chờ</button>
+            </form>
+
+            <div id="waitlistEntries"></div>
+          </section>
+
+          <div class="cols">
+            <section class="panel">
+              <header class="panel-head">
+                <div>
+                  <h2>Lời mời đã gửi</h2>
+                  <p>Theo dõi phản hồi, từ chối và hết hạn.</p>
+                </div>
+              </header>
+              <div id="staffOffers"></div>
+            </section>
+            <section class="panel">
+              <header class="panel-head">
+                <div>
+                  <h2>Khung giờ được giải phóng</h2>
+                  <p>“Không còn ứng viên” nghĩa là cần nhân viên xử lý thủ công.</p>
+                </div>
+              </header>
+              <div id="slotReleases"></div>
             </section>
           </div>
         </section>

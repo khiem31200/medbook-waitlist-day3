@@ -225,6 +225,21 @@ Trừ 3 endpoint công khai đầu tiên, tất cả đều cần header `X-Demo
 | `POST` | `/api/appointments/:id/confirm` | staff | Xác nhận lịch |
 | `POST` | `/api/appointments/:id/cancel` | patient, staff | Hủy lịch |
 
+### Danh sách chờ (feature `001-waiting-list`)
+
+| Method | Đường dẫn | Vai trò | Mô tả |
+| --- | --- | --- | --- |
+| `POST` | `/api/waitlist` | staff | Thêm `{ patientId, specializationId, doctorId?, priority }` |
+| `GET` | `/api/waitlist?status=` | staff | Danh sách chờ theo thứ tự xét chọn |
+| `GET` | `/api/patients` | staff | Danh sách bệnh nhân rút gọn |
+| `GET` | `/api/offers?status=` | staff | Lời mời đã gửi |
+| `GET` | `/api/slot-releases?outcome=` | staff | Khung giờ được giải phóng và kết quả xử lý |
+| `GET` | `/api/my-offers` | patient | Lời mời của tôi (có `expiresAt`, `serverNow`) |
+| `POST` | `/api/offers/:id/accept` | patient | Chấp nhận `{ type? }` ⇒ tạo lịch hẹn |
+| `POST` | `/api/offers/:id/decline` | patient | Từ chối ⇒ mời người kế tiếp |
+
+Hủy lịch và mở lại slot giờ còn ghi một sự kiện "slot trống"; Offer Engine (`src/services/offerService.js`) và sweeper (`src/jobs/offerSweeper.js`) chọn ứng viên. Biến môi trường: `OFFER_TTL_MINUTES` (15), `OFFER_MIN_LEAD_MINUTES` (30), `OFFER_SWEEP_INTERVAL_SECONDS` (15), `APP_TIMEZONE` (`Asia/Ho_Chi_Minh`), `OFFER_ENGINE_ENABLED` (`true`). Chi tiết: `specs/001-waiting-list/`, `bai-nop/day3/activity1-dev/api-specification.md`.
+
 ### Ví dụ gọi bằng curl
 
 ```bash

@@ -699,3 +699,165 @@ test("AC-07.11 từ chối lời mời đã xử lý ⇒ 409, trạng thái khô
   assert.equal(await offerStatus(offerId), "accepted");
   assert.equal((await offersFor(slot)).length, 1);
 });
+
+/* ═════════════════════  US-07 — hết hạn (sweeper)  ═════════════════════ */
+
+async function expireNow(offerId) {
+  await pool.query("update slot_offers set expires_at = now() - interval '1 second' where id = $1", [offerId]);
+}
+
+test("AC-07.2 quá hạn không phản hồi ⇒ sweeper đánh dấu expired và mời người kế tiếp", async () => {
+  const { slot, offerId } = await makeOffer([1, 2]);
+  await expireNow(offerId);
+  const result = await offerService.runCycle();
+  assert.equal(result.expired, 1);
+  assert.equal(await offerStatus(offerId), "expired");
+  assert.equal((await pendingOffer(slot)).patient_id, 2);
+  const { rows } = await pool.query(
+    "select reason, outcome from slot_release_events where slot_id = $1 order by id",
+    [slot],
+  );
+  assert.deepEqual(rows.at(-1), { reason: "expired", outcome: "offered" });
+});
+
+test("AC-07.5 slot đã bị chặn/đặt ⇒ người kế tiếp không được mời (cả khi rút lẫn khi hết hạn)", async () => {
+  // (a) Nhân viên chặn giờ khi lời mời đang chờ ⇒ sweeper rút lời mời, không mời P2.
+  const first = await makeOffer([1, 2]);
+  const block = await request(`/api/slots/${first.slot}`, {
+    method: "PUT",
+    headers: headers(STAFF),
+    body: JSON.stringify({ status: "booked" }),
+  });
+  assert.equal(block.response.status, 200);
+  await offerService.idle();
+  const result = await offerService.runCycle();
+  assert.equal(result.withdrawn, 1);
+  assert.equal(await offerStatus(first.offerId), "withdrawn");
+  assert.equal(await pendingOffer(first.slot), null);
+
+  // (b) Slot đã có người đặt và lời mời hết hạn ⇒ sự kiện expired bị skipped.
+  await offerService.idle();
+  await migrateAndSeed({ reset: true });
+  const second = await makeOffer([1, 2]);
+  await book(3, second.slot);
+  await expireNow(second.offerId);
+  await offerService.runCycle();
+  assert.equal(await pendingOffer(second.slot), null);
+  assert.equal((await offersFor(second.slot)).filter((o) => o.patient_id === 2).length, 0);
+});
+
+test("AC-07.6 chấp nhận đồng thời với sweeper lúc tới hạn ⇒ lời mời có đúng một kết quả cuối", async () => {
+  for (let round = 0; round < 5; round += 1) {
+    await offerService.idle();
+    await migrateAndSeed({ reset: true });
+    const { slot, offerId } = await makeOffer([1, 2]);
+    await pool.query("update slot_offers set expires_at = now() + interval '40 milliseconds' where id = $1", [
+      offerId,
+    ]);
+    await new Promise((resolve) => setTimeout(resolve, 35));
+    const [acceptResult] = await Promise.all([accept(1, offerId), offerService.runCycle()]);
+    await offerService.runCycle();
+
+    const status = await offerStatus(offerId);
+    const p1Booked = (await activeAppointments(slot)).some((a) => a.patient_id === 1);
+    const p2Pending = (await pendingOffer(slot))?.patient_id === 2;
+    assert.ok(!acceptResult.response.status.toString().startsWith("5"), `round ${round}`);
+    if (status === "accepted") {
+      assert.equal(acceptResult.response.status, 200);
+      assert.equal(p1Booked, true);
+      assert.equal(p2Pending, false, `round ${round}: vừa có lịch P1 vừa mời P2`);
+    } else {
+      assert.equal(status, "expired", `round ${round}`);
+      assert.equal(acceptResult.response.status, 409);
+      assert.equal(p1Booked, false);
+    }
+  }
+});
+
+test("AC-07.7 xử lý hết hạn chạy hai lần song song ⇒ chỉ một lời mời cho người kế tiếp", async () => {
+  const { slot, offerId } = await makeOffer([1, 2, 3]);
+  await expireNow(offerId);
+  await Promise.all([offerService.runCycle(), offerService.runCycle(), offerService.processReleases()]);
+  await offerService.runCycle();
+  const offers = await offersFor(slot);
+  assert.equal(offers.filter((o) => o.status === "pending").length, 1);
+  assert.equal(offers.filter((o) => o.patient_id === 2).length, 1);
+  assert.equal(offers.length, 2);
+});
+
+test("AC-07.8 sau khởi động lại, lần quét đầu vẫn xử lý lời mời quá hạn (trạng thái nằm trong DB)", async () => {
+  const { slot, offerId } = await makeOffer([1, 2]);
+  await expireNow(offerId);
+  // Mô phỏng tiến trình mới: sweeper không có trạng thái nào trong bộ nhớ ngoài DB.
+  const offerSweeper = require("../src/jobs/offerSweeper");
+  await offerSweeper.runOnce();
+  assert.equal(await offerStatus(offerId), "expired");
+  assert.equal((await pendingOffer(slot)).patient_id, 2);
+});
+
+/* ═════════════════════  US-08/09 — nhân viên theo dõi  ═════════════════════ */
+
+test("AC-08.1 nhân viên xem danh sách chờ theo thứ tự xét chọn, lọc được theo trạng thái", async () => {
+  await addWaiting(1, { priority: "normal" });
+  await addWaiting(2, { priority: "urgent", doctorId: 4 });
+  await addWaiting(3, { priority: "high" });
+  const list = await request("/api/waitlist?status=waiting", { headers: headers(STAFF) });
+  assert.equal(list.response.status, 200);
+  assert.deepEqual(
+    list.body.data.map((e) => e.patientId),
+    [2, 3, 1],
+  );
+  const first = list.body.data[0];
+  assert.equal(first.patientName, "Trần Hà Linh");
+  assert.equal(first.specialization, "Tim mạch");
+  assert.equal(first.doctorName, "BS. Hoàng Anh Tuấn");
+  assert.equal(first.priority, "urgent");
+  assert.ok(first.createdAt);
+
+  const fulfilled = await request("/api/waitlist?status=fulfilled", { headers: headers(STAFF) });
+  assert.deepEqual(fulfilled.body.data, []);
+  const bad = await request("/api/waitlist?status=xyz", { headers: headers(STAFF) });
+  assert.equal(bad.response.status, 400);
+});
+
+test("AC-08.2 nhân viên xem lời mời kèm bệnh nhân, slot, trạng thái, thời điểm gửi/hết hạn/phản hồi", async () => {
+  const { offerId } = await makeOffer([1, 2]);
+  await decline(1, offerId);
+  await offerService.idle();
+  const all = await request("/api/offers", { headers: headers(STAFF) });
+  assert.equal(all.response.status, 200);
+  assert.equal(all.body.data.length, 2);
+  const declined = all.body.data.find((o) => o.id === offerId);
+  assert.equal(declined.status, "declined");
+  assert.equal(declined.patientName, "Nguyễn Minh An");
+  assert.equal(declined.doctorName, "BS. Phạm Mạnh Hùng");
+  assert.ok(declined.offeredAt && declined.expiresAt && declined.respondedAt);
+
+  const pending = await request("/api/offers?status=pending", { headers: headers(STAFF) });
+  assert.deepEqual(pending.body.data.map((o) => o.patientName), ["Trần Hà Linh"]);
+  const bad = await request("/api/offers?status=xyz", { headers: headers(STAFF) });
+  assert.equal(bad.response.status, 400);
+});
+
+test("AC-08.3 nhân viên xem kết quả xử lý slot trống (lý do + kết quả, gồm no_candidate)", async () => {
+  const slot = await createSlot();
+  await release(slot, "cancel");
+  await offerService.processReleases();
+  const list = await request("/api/slot-releases?outcome=no_candidate", { headers: headers(STAFF) });
+  assert.equal(list.response.status, 200);
+  assert.equal(list.body.data.length, 1);
+  assert.equal(list.body.data[0].slotId, slot);
+  assert.equal(list.body.data[0].reason, "cancel");
+  assert.equal(list.body.data[0].outcome, "no_candidate");
+  assert.ok(list.body.data[0].processedAt);
+  const bad = await request("/api/slot-releases?outcome=xyz", { headers: headers(STAFF) });
+  assert.equal(bad.response.status, 400);
+});
+
+test("AC-08.4 bệnh nhân không truy cập được API của nhân viên", async () => {
+  for (const path of ["/api/waitlist", "/api/patients", "/api/offers", "/api/slot-releases"]) {
+    const { response, body } = await request(path, { headers: headers(USER_OF_PATIENT[1]) });
+    assert.equal(response.status, 403, path);
+    assert.equal(body.error, "Không đủ quyền");
+  }
+});

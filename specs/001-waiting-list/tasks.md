@@ -41,34 +41,34 @@
 - [X] T022 [US1] Route staff `POST/GET /api/waitlist`, `GET /api/patients` — `src/routes/waitlist.routes.js` — (API-01…03)
 - [X] T023 [US1] Route patient `GET /api/my-offers`, `POST /api/offers/:id/accept` — `src/routes/offers.routes.js` — (API-04, API-05)
 - [X] T024 [US1] Gắn 2 router mới vào `server.js` — `server.js`
-- [ ] T025 [P] [US1] UI bệnh nhân: thẻ "Lời mời khám" (đếm ngược theo `expiresAt - serverNow`, chọn hình thức, nút Chấp nhận) — `public/index.html`, `public/js/views/offers.js`, `public/js/main.js` — (FR-017)
-- [ ] T026 [P] [US1] UI nhân viên: form thêm vào danh sách chờ + bảng danh sách chờ — `public/index.html`, `public/js/views/waitlist.js`, `public/js/main.js` — (FR-017)
+- [X] T025 [P] [US1] UI bệnh nhân: thẻ "Lời mời khám" (đếm ngược theo `expiresAt - serverNow`, chọn hình thức, nút Chấp nhận) — `public/index.html`, `public/js/views/offers.js`, `public/js/main.js` — (FR-017)
+- [X] T026 [P] [US1] UI nhân viên: form thêm vào danh sách chờ + bảng danh sách chờ — `public/index.html`, `public/js/views/waitlist.js`, `public/js/main.js` — (FR-017)
 
 **Checkpoint**: Kịch bản quickstart bước 1–4 chạy được; toàn bộ test US1 xanh.
 
 ## Phase 4: User Story 2 — Từ chối, hết hạn, chuyển lượt (P2)
 
 ### Tests US2
-- [ ] T027 [P] [US2] *(Đợt 2 xong: 07.1, 07.3, 07.4, 07.9–07.11)* Test AC-07.1…07.11 (gồm **đồng thời** AC-07.6 accept vs sweeper, AC-07.7 xử lý song song, AC-07.8 khởi động lại = Engine mới đọc DB) — `tests/waitlist.test.js`
+- [X] T027 [P] [US2] *(Đợt 2 xong: 07.1, 07.3, 07.4, 07.9–07.11)* Test AC-07.1…07.11 (gồm **đồng thời** AC-07.6 accept vs sweeper, AC-07.7 xử lý song song, AC-07.8 khởi động lại = Engine mới đọc DB) — `tests/waitlist.test.js`
 
 ### Implementation US2
 - [X] T028 [US2] `offerService.decline({ offerId, patientId })` + sự kiện `declined` — `src/services/offerService.js` — (FR-012, AC-07.1, 07.10, 07.11)
-- [ ] T029 [US2] `offerService.expireDue()`, `withdrawStale()`, `runCycle()` — `src/services/offerService.js` — (FR-013, AC-07.2, 07.5)
-- [ ] T030 [US2] `jobs/offerSweeper.js`: `start()/stop()` với `setInterval`, cờ chống chạy chồng, log lỗi không làm sập tiến trình; khởi động trong `server.start()` — `src/jobs/offerSweeper.js`, `server.js` — (FR-013, AC-07.8)
+- [X] T029 [US2] `offerService.expireDue()`, `withdrawStale()`, `runCycle()` — `src/services/offerService.js` — (FR-013, AC-07.2, 07.5)
+- [X] T030 [US2] `jobs/offerSweeper.js`: `start()/stop()` với `setInterval`, cờ chống chạy chồng, log lỗi không làm sập tiến trình; khởi động trong `server.start()` — `src/jobs/offerSweeper.js`, `server.js` — (FR-013, AC-07.8)
 - [X] T031 [US2] Route `POST /api/offers/:id/decline` + kick — `src/routes/offers.routes.js` — (API-06)
-- [ ] T032 [US2] UI bệnh nhân: nút Từ chối; hiển thị trạng thái đã xử lý/hết hạn/rút — `public/js/views/offers.js`
+- [X] T032 [US2] UI bệnh nhân: nút Từ chối; hiển thị trạng thái đã xử lý/hết hạn/rút — `public/js/views/offers.js`
 
 ## Phase 5: User Story 3 — Nhân viên theo dõi (P3)
 
-- [ ] T033 [P] [US3] Test AC-08.1…08.4 — `tests/waitlist.test.js`
-- [ ] T034 [US3] `waitlistService.listOffers`, `listReleases` (validate filter) — `src/services/waitlistService.js` — (FR-016)
-- [ ] T035 [US3] Route `GET /api/offers`, `GET /api/slot-releases` — `src/routes/waitlist.routes.js` — (API-07, API-08)
-- [ ] T036 [US3] UI nhân viên: bảng lời mời + bảng sự kiện slot — `public/js/views/waitlist.js`, `public/index.html`
+- [X] T033 [P] [US3] Test AC-08.1…08.4 — `tests/waitlist.test.js`
+- [X] T034 [US3] `waitlistService.listOffers`, `listReleases` (validate filter) — `src/services/waitlistService.js` — (FR-016)
+- [X] T035 [US3] Route `GET /api/offers`, `GET /api/slot-releases` — `src/routes/waitlist.routes.js` — (API-07, API-08)
+- [X] T036 [US3] UI nhân viên: bảng lời mời + bảng sự kiện slot — `public/js/views/waitlist.js`, `public/index.html`
 
 ## Phase 6: Polish
 
-- [ ] T037 Cập nhật `MEDBOOK.md` (API mới, biến môi trường) — `MEDBOOK.md`
-- [ ] T038 Chạy `npm test`, `npm run lint`, coverage `node --test --experimental-test-coverage`; xác nhận 14 test cũ không đổi — (SC-003)
+- [X] T037 Cập nhật `MEDBOOK.md` (API mới, biến môi trường) — `MEDBOOK.md`
+- [X] T038 Chạy `npm test`, `npm run lint`, coverage `node --test --experimental-test-coverage`; xác nhận 14 test cũ không đổi — (SC-003)
 
 ## Dependencies & Execution Order
 
