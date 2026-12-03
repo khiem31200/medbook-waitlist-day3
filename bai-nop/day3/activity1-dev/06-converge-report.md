@@ -32,3 +32,9 @@
 ## 4. Phân tích lại (re-run analyze)
 
 CRITICAL 0 · HIGH 0 · MEDIUM 0 · LOW 3 (A8–A10 như Bước 1.2). Constitution I–VIII ✅.
+
+---
+
+## 5. Cập nhật 03/12/2026 (sau Activity 2)
+
+Số liệu ở §1 là tại thời điểm converge. Sau đó QA tái hiện CR-03 (G5) thành **DEF-01** và nhóm đã sửa: thêm FR-019, AC-07.12, T043–T044. Hiện tại: **44/44 task `[X]` · 50/50 AC có test · `npm test` 66/66 · `npm run test:qa` 8/8**. G5 không còn là nợ kỹ thuật.

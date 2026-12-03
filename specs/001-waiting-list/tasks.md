@@ -73,6 +73,11 @@
 
 - [X] T042 Nhãn UI cho lý do `withdrawn` — `public/js/views/waitlist.js` — (AC-02.12; bổ sung bởi converge)
 
+## Phase 5c: Sửa từ QA (Activity 2)
+
+- [X] T043 Test AC-07.12 / FR-019: seed chạy lại sau khi (a) slot mẫu #2 được đặt lại, (b) lịch mẫu #1 bị hủy và slot #2 có lời mời chờ — `tests/waitlist.test.js` — (DEF-01)
+- [X] T044 Seed: lịch hẹn mẫu `on conflict (id) do nothing`; slot mẫu giữ trạng thái hiện tại trừ khi có lịch hoạt động — `src/db/seed.js` — (FR-019, DEF-01)
+
 ## Phase 6: Polish
 
 - [X] T037 Cập nhật `MEDBOOK.md` (API mới, biến môi trường) — `MEDBOOK.md`

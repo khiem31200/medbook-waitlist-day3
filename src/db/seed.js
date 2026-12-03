@@ -87,24 +87,24 @@ async function seed(options = {}) {
       date = excluded.date,
       start_time = excluded.start_time,
       end_time = excluded.end_time,
+      -- FR-019 / DEF-01: slot đã tồn tại giữ trạng thái người dùng tạo ra (hủy lịch,
+      -- chặn/mở giờ); chỉ ép 'booked' khi đang có lịch hoạt động.
       status = case
         when exists (
           select 1 from appointments a
           where a.slot_id = slots.id and a.status in ('booked', 'confirmed')
         ) then 'booked'
-        else excluded.status
+        else slots.status
       end;
   `);
 
+  // FR-019 / DEF-01: lịch hẹn mẫu chỉ được tạo nếu chưa có — không hồi sinh lịch đã hủy
+  // (HT-GAP-02) và không va unique index khi slot đã được người khác đặt lại (HT-GAP-01).
   await pool.query(`
     insert into appointments (id, patient_id, slot_id, status, type) values
       (1, 1, 2, 'booked', 'in_person'),
       (2, 2, 7, 'confirmed', 'online')
-    on conflict (id) do update set
-      patient_id = excluded.patient_id,
-      slot_id = excluded.slot_id,
-      status = excluded.status,
-      type = excluded.type;
+    on conflict (id) do nothing;
 
     select setval('patients_id_seq', coalesce((select max(id) from patients), 1));
     select setval('users_id_seq', coalesce((select max(id) from users), 1));

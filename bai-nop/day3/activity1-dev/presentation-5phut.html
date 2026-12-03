@@ -138,8 +138,8 @@
     <div class="card">
       <h3>Unit test</h3>
       <div class="grid g3" style="flex:0">
-        <div class="stat"><b>64/64</b><span>test đạt</span></div>
-        <div class="stat"><b>49/49</b><span>AC có test</span></div>
+        <div class="stat"><b>66/66</b><span>test đạt</span></div>
+        <div class="stat"><b>50/50</b><span>AC có test</span></div>
         <div class="stat"><b>88%</b><span>coverage</span></div>
       </div>
       <ul style="margin-top:.6em">
@@ -152,7 +152,7 @@
       <h3>Code review — 10 phát hiện, 0 Critical</h3>
       <p><b>CR-01 (Major):</b> một mục chờ sinh được <b>2 lịch hẹn</b> — 62 test đều xanh vẫn không bắt được. Đã sửa và có test hồi quy.</p>
       <p><b>CR-02 (Minor):</b> UI hiển thị giờ UTC — chỉ thấy khi xem UI thật. Đã sửa.</p>
-      <p><b>CR-03 (Major):</b> seed có thể làm server không khởi động lại được — chấp nhận là nợ kỹ thuật.</p>
+      <p><b>CR-03 (Major):</b> seed có thể làm server không khởi động lại được — QA tái hiện (DEF-01) và <b>đã sửa</b> 03/12.</p>
     </div>
   </div>
   <div class="foot"><span>unit-test-report.md · review-report.md</span><span>3</span></div>
@@ -174,7 +174,7 @@
       <h3>Con người phải điều chỉnh / quyết định</h3>
       <table>
         <tr><th>Ai</th><th>Quyết định</th></tr>
-        <tr><td>Khiêm (PO)</td><td>Phạm vi US1–US3; 26 quyết định nghiệp vụ; chấp nhận rủi ro CR-03, CR-04</td></tr>
+        <tr><td>Khiêm (PO)</td><td>Phạm vi US1–US3; 26 quyết định nghiệp vụ; chấp nhận rủi ro CR-04; quyết định <b>sửa ngay</b> CR-03 khi QA tái hiện (DEF-01)</td></tr>
         <tr><td>Huy (DEV)</td><td>Duyệt chiến lược (kèm đổi thứ tự khóa); Accept/Reject từng phát hiện — <b>từ chối CR-05</b> vì trái spec</td></tr>
         <tr><td>Vương (QA)</td><td>Chấp nhận kết quả test; quyết định Quality Gate</td></tr>
       </table>
@@ -191,9 +191,9 @@
     <div class="card">
       <table>
         <tr><th>Tiêu chí (WB-3)</th><th>KQ</th></tr>
-        <tr><td>Đúng phạm vi (42/42 task)</td><td><span class="pill ok">Đạt</span></td></tr>
-        <tr><td>BR &amp; AC đã hiện thực (12 BR, 49 AC)</td><td><span class="pill ok">Đạt</span></td></tr>
-        <tr><td>Unit test đạt (64/64)</td><td><span class="pill ok">Đạt</span></td></tr>
+        <tr><td>Đúng phạm vi (44/44 task)</td><td><span class="pill ok">Đạt</span></td></tr>
+        <tr><td>BR &amp; AC đã hiện thực (12 BR, 50 AC)</td><td><span class="pill ok">Đạt</span></td></tr>
+        <tr><td>Unit test đạt (66/66)</td><td><span class="pill ok">Đạt</span></td></tr>
         <tr><td>Code review hoàn thành</td><td><span class="pill ok">Đạt</span></td></tr>
         <tr><td>Không còn Critical chưa xử lý</td><td><span class="pill ok">Đạt</span></td></tr>
         <tr><td>Rủi ro, giả định đã ghi nhận</td><td><span class="pill ok">Đạt</span></td></tr>
@@ -204,7 +204,7 @@
       <p>Cả 6 tiêu chí có bằng chứng; lỗi Major duy nhất về nghiệp vụ đã sửa; rủi ro còn lại có người chịu trách nhiệm.</p>
       <h3 style="margin-top:.8em">Bàn giao QA kèm lưu ý</h3>
       <ul>
-        <li>Kiểm kỹ khởi động lại server (CR-03)</li>
+        <li>Khởi động lại server — DEF-01 đã sửa, QA-04 pass</li>
         <li>Kiểm sweeper chạy thật (CR-09)</li>
         <li>Đồng thời, múi giờ, quyền sở hữu</li>
       </ul>

@@ -1,7 +1,7 @@
 # Unit Test Package — Danh sách chờ (Bước 4)
 
 > **Căn cứ thiết kế test:** AC trong `specs/001-waiting-list/spec.md` + task test trong `tasks.md` (T012–T014, T027, T033) — **không** viết từ code (Nguyên tắc VIII).
-> **Tệp:** `tests/waitlist.test.js` (50 test, mỗi tên test bắt đầu bằng mã AC) · Phong cách: như `tests/api.test.js` — `node:test`, HTTP thật qua `fetch`, PostgreSQL thật.
+> **Tệp:** `tests/waitlist.test.js` (52 test, mỗi tên test bắt đầu bằng mã AC) · Phong cách: như `tests/api.test.js` — `node:test`, HTTP thật qua `fetch`, PostgreSQL thật.
 > **Lệnh:** `DATABASE_URL=postgres://medbook:medbook@localhost:55432/medbook npm test`
 > Coverage: `node --test --experimental-test-coverage --test-concurrency=1 tests/*.test.js`
 
@@ -67,13 +67,14 @@ Lint: `npm run lint` → 0 lỗi. Ổn định: chạy lặp ≥ 3 lần, test �
 | AC-07.10 | SEC | `AC-07.10 bệnh nhân khác từ chối ⇒ 403` | ✅ |
 | AC-07.11 | INV | `AC-07.11 từ chối lời mời đã xử lý ⇒ 409` | ✅ |
 | AC-02.12 | AL + CON | `AC-02.12 (CR-01) … lời mời pending khác … bị rút` · `AC-02.12 (CR-01) … chấp nhận đồng thời …` (5 vòng) — *thêm sau review* | ✅ |
+| AC-07.12 | AL | `AC-07.12(a) (DEF-01) slot mẫu #2 đã được người khác đặt lại ⇒ seed chạy lại không lỗi` · `AC-07.12(b) … giữ slot available và lời mời` — *thêm sau QA* | ✅ |
 | AC-08.1 | HP | `AC-08.1 nhân viên xem danh sách chờ theo thứ tự xét chọn` | ✅ |
 | AC-08.2 | HP | `AC-08.2 nhân viên xem lời mời` | ✅ |
 | AC-08.3 | HP | `AC-08.3 nhân viên xem kết quả xử lý slot trống` | ✅ |
 | AC-08.4 | SEC | `AC-08.4 bệnh nhân không truy cập API nhân viên` | ✅ |
 | AC-08.5 | SEC | `AC-08.5 bệnh nhân chỉ thấy lời mời của mình, không thấy ưu tiên` | ✅ |
 
-**AC trong phạm vi chưa có test: 0 / 49.** Test đồng thời (Nguyên tắc VIII): AC-06.4, 02.7, 02.12, 07.6, 07.7 — **kết quả mong đợi: đúng 1 thành công**, không có 500.
+**AC trong phạm vi chưa có test: 0 / 50.** Test đồng thời (Nguyên tắc VIII): AC-06.4, 02.7, 02.12, 07.6, 07.7 — **kết quả mong đợi: đúng 1 thành công**, không có 500.
 
 ## 2b. Business Rules đã bao phủ (WB-3 Bước 3)
 
@@ -92,6 +93,7 @@ Lint: `npm run lint` → 0 lỗi. Ổn định: chạy lặp ≥ 3 lần, test �
 | BR-12 | Lịch từ lời mời ở `booked`; hình thức mặc định `in_person` | AC-02.1, AC-02.2, AC-02.9 |
 | FR-002 | Một mục chờ `waiting` cho mỗi nhu cầu | AC-06.4 |
 | DA-03 | Mục chờ `fulfilled` không được mời tiếp; rút lời mời khác | AC-02.11, AC-02.12 |
+| FR-019 | Seed không ghi đè dữ liệu người dùng khi khởi động lại | AC-07.12 (a), (b) |
 | HT-BR (cũ) | Đặt/hủy/xác nhận/mở lại slot không đổi hành vi | 14 test trong `tests/api.test.js` (hồi quy) |
 
 **Dependency được mock:** **không có.** Test chạy qua HTTP thật (`fetch` tới Express) với PostgreSQL thật, theo phong cách `tests/api.test.js`. Engine được gọi trực tiếp (`processReleases`, `runCycle`) thay cho timer; thời gian hết hạn được dựng bằng fixture SQL thay vì mock đồng hồ.
@@ -99,7 +101,7 @@ Lint: `npm run lint` → 0 lỗi. Ổn định: chạy lặp ≥ 3 lần, test �
 **Chưa được kiểm thử hoặc khó kiểm thử:**
 - `offerSweeper.start()` với timer thật — chỉ kiểm bằng E2E thủ công (CR-09)
 - Nhiều bản sao ứng dụng chạy song song thật
-- Khởi động lại server sau khi slot mẫu 2 được lấp qua lời mời (CR-03)
+- ~~Khởi động lại server sau khi slot mẫu 2 được lấp qua lời mời (CR-03)~~ — đã phủ bởi AC-07.12 (unit) và QA-04 (server thật) sau khi sửa DEF-01
 - UI (không có test tự động cho `public/`) — đã kiểm thủ công trên Chrome
 - Hiệu năng với dữ liệu lớn
 
@@ -147,3 +149,14 @@ Lint: `npm run lint` → 0 lỗi. Ổn định: chạy lặp ≥ 3 lần, test �
 - [x] Test viết từ AC, không từ code; có test đồng thời cho các luồng chạm unique index (AC-06.4, 02.7, 02.12, 07.6, 07.7) — Nguyên tắc VIII
 - Ghi chú: test chạy với PostgreSQL thật, **không mock** dependency (theo phong cách `tests/api.test.js`); phạm vi gần với integration test ở tầng API.
 - Người chấp nhận / ngày: **Trần Minh Vương (QA — kiểm soát đầu ra)** — 02/12/2026
+
+## 7. Cập nhật 03/12/2026 — sau khi sửa DEF-01 (QA)
+
+| Bộ test | Kết quả |
+|---|---|
+| `npm test` (unit + API) | **66/66** pass, chạy 2 lần liên tiếp (14 cũ + 52 mới; thêm 2 test AC-07.12) |
+| `npm run test:qa` (server thật) | **8/8** pass (QA-04 trước đây fail) |
+| `npm run lint` | 0 lỗi |
+| `npm run db:seed` × 3 lần liên tiếp | Không lỗi |
+
+Hai test AC-07.12 được viết **trước** khi sửa và đã **đỏ** đúng như lỗi QA báo (`23505 … slot_id=2` và lịch mẫu đã hủy bị hồi sinh thành `booked`).

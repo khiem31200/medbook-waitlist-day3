@@ -57,3 +57,9 @@ git diff main -- tests/api.test.js → 0 dòng (14 test cũ nguyên vẹn)
 4. **Test nào phát hiện lỗi sớm?** Test đồng thời AC-02.12 phát hiện deadlock (500) trong chính bản sửa CR-01. Test đối chứng múi giờ AC-01.9 chặn trước lỗi so sánh UTC. Lần chạy đầu `npm test` lộ deadlock giữa hai tệp test chạy song song.
 5. **Quality Gate có ngăn việc gì không?** Gate yêu cầu bằng chứng mới nên phát hiện `unit-test-report.md` lệch số test sau Bước 5 (48 → 50) và nhãn UI `withdrawn` còn thiếu (converge G3) — cả hai đã sửa trước khi đề xuất PASS. CR-03 được nêu là điều kiện có thể FAIL.
 6. **Prompt nào phải viết lại nhiều nhất / thiếu mục nào trong khung 1.4?** Prompt sửa CR-01: lần đầu thiếu mục **(4) Ràng buộc** về thứ tự khóa và **(6) Điểm dừng** "chạy test đồng thời nhiều vòng trước khi dừng", nên bản sửa đầu gây deadlock.
+
+---
+
+## 7. Cập nhật sau Activity 2 (03/12/2026)
+
+Quyết định §5 (02/12/2026) giữ nguyên làm biên bản. Sau đó QA tái hiện CR-03 thành **DEF-01 (High)** và nhóm quyết định sửa: **DEF-01 / CR-03 đã sửa ngày 03/12/2026** (T043–T044, FR-019, AC-07.12). Ngoại lệ CR-03 trong §5 **không còn cần thiết**. Bằng chứng mới: `npm test` 66/66 · `npm run test:qa` 8/8 · lint 0.

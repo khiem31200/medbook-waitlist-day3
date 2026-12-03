@@ -914,3 +914,47 @@ test("AC-08.4 bệnh nhân không truy cập được API của nhân viên", as
     assert.equal(body.error, "Không đủ quyền");
   }
 });
+
+/* ═════════════════════  FR-019 — khởi động lại không ghi đè dữ liệu người dùng (DEF-01)  ═════════════════════ */
+
+async function appointmentStatus(id) {
+  const { rows } = await pool.query("select status from appointments where id = $1", [id]);
+  return rows[0].status;
+}
+
+test("AC-07.12(a) (DEF-01) slot mẫu #2 đã được người khác đặt lại ⇒ seed chạy lại không lỗi, lịch mới giữ nguyên", async () => {
+  // Seed: lịch #1 của An ở slot #2.
+  assert.equal((await post("/api/appointments/1/cancel", USER_OF_PATIENT[1])).response.status, 200);
+  await offerService.idle();
+  const linh = await book(2, 2);
+
+  // Khởi động lại = migrate + seed không reset (như server.start()).
+  await migrateAndSeed();
+
+  assert.equal(await appointmentStatus(1), "cancelled");
+  assert.equal(await appointmentStatus(linh), "booked");
+  assert.equal(await slotStatus(2), "booked");
+  assert.deepEqual(await activeAppointments(2), [{ patient_id: 2 }]);
+});
+
+test("AC-07.12(b) (DEF-01) lịch mẫu #1 đã hủy, slot #2 có lời mời chờ ⇒ seed chạy lại giữ slot available và lời mời", async () => {
+  await addWaiting(3, { priority: "urgent" });
+  assert.equal((await post("/api/appointments/1/cancel", USER_OF_PATIENT[1])).response.status, 200);
+  await offerService.idle();
+  // Slot #2 là slot hôm nay — có thể đã quá giờ nên Engine bỏ qua; dựng lời mời trực tiếp để kiểm seed.
+  const entry = (await pool.query("select id from waitlist_entries where patient_id = 3")).rows[0].id;
+  if (!(await pendingOffer(2))) {
+    await pool.query(
+      `insert into slot_offers (slot_id, waitlist_entry_id, patient_id, expires_at)
+       values (2, $1, 3, now() + interval '15 minutes')`,
+      [entry],
+    );
+  }
+
+  await migrateAndSeed();
+  await offerService.runCycle();
+
+  assert.equal(await appointmentStatus(1), "cancelled", "lịch mẫu đã hủy không được hồi sinh");
+  assert.equal(await slotStatus(2), "available", "slot đã giải phóng không được bị chặn lại");
+  assert.equal((await pendingOffer(2)).patient_id, 3, "lời mời đang chờ không bị rút");
+});

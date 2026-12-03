@@ -197,3 +197,23 @@ npm run lint → 0 lỗi
 - [x] Chấp nhận việc sửa phép đếm trong test AC-02.12 (lỗi do dữ liệu seed, không nới assertion)
 - Ghi chú: Tài liệu (spec, plan, data-model, tasks) được cập nhật trước khi sửa code — đúng Nguyên tắc VII.
 - **Xác nhận:** Vũ Thành Huy (DEV) — 02/12/2026
+
+---
+
+## Fix DEF-01 từ QA (Activity 2) — 03/12/2026
+
+**Task:** T043–T044 (thêm vào `tasks.md` Phase 5c **trước** khi sửa code — Nguyên tắc VII). Spec bổ sung **FR-019**, **AC-07.12**.
+
+| Bước | Điều đã xảy ra |
+|---|---|
+| 1. Tài liệu | Thêm FR-019 (seed không ghi đè dữ liệu người dùng) và AC-07.12 (a, b) vào `spec.md`; T043, T044 vào `tasks.md` |
+| 2. Test đỏ | 2 test AC-07.12 chạy **đỏ**: (a) `duplicate key … Key (slot_id)=(2) already exists` — đúng lỗi QA báo; (b) lịch mẫu #1 đã hủy bị **hồi sinh** thành `booked` (HT-GAP-02) |
+| 3. Phát hiện thêm khi phân tích | Nếu chỉ sửa lịch hẹn, slot #2 đã giải phóng vẫn bị seed đặt lại `booked` (`else excluded.status`) ⇒ slot bị "chặn" không có lịch, lời mời đang chờ bị rút. Sửa luôn cả hai chỗ |
+| 4. Sửa | `src/db/seed.js`: lịch hẹn mẫu `on conflict (id) do nothing`; trạng thái slot mẫu `else slots.status` (giữ trạng thái hiện tại, chỉ ép `booked` khi có lịch hoạt động) |
+| 5. Kết quả | `npm test` 66/66 (2 lần) · `npm run test:qa` 8/8 (QA-04 pass) · lint 0 · `npm run db:seed` 3 lần liên tiếp không lỗi · `tests/api.test.js` không đổi dòng nào |
+
+**Ảnh hưởng hành vi:** khởi động lại không còn đưa dữ liệu mẫu về trạng thái ban đầu. Muốn làm sạch dữ liệu demo: `node src/db/seed.js --reset` (như trước). Ngày của slot mẫu vẫn được làm mới theo ngày hiện tại (hành vi cũ, giữ nguyên).
+
+### Developer decisions (👤)
+- [x] Chấp nhận cách sửa (`do nothing` cho lịch hẹn mẫu, giữ trạng thái slot) và phạm vi sửa mở rộng sang trạng thái slot
+- **Xác nhận:** Vũ Thành Huy (DEV) — 03/12/2026

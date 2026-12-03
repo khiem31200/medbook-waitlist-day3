@@ -41,3 +41,5 @@ Node v26.13.1 (constitution yêu cầu ≥ 20). PostgreSQL 16 (Docker).
 - [x] Có `plan.md`, `data-model.md`, `contracts/`, `checklists/`, `.specify/memory/constitution.md`
 - [x] Baseline 14/14 test, lint sạch
 - [x] Nhóm xác nhận dùng repo `medbook-waitlist-day3` và đã tạo remote GitHub: `git remote add origin <url>`
+
+**Xác nhận:** Nguyễn Hòa Khiêm (PO) — 02/12/2026

@@ -116,7 +116,7 @@
   <div class="grid g4" style="margin-top:1.2em;flex:0">
     <div class="card stat"><b>42</b><span>task hoàn thành</span></div>
     <div class="card stat"><b>49</b><span>tiêu chí chấp nhận (AC)</span></div>
-    <div class="card stat"><b>64/64</b><span>test xanh (14 cũ + 50 mới)</span></div>
+    <div class="card stat"><b>66/66</b><span>test xanh (14 cũ + 52 mới)</span></div>
     <div class="card stat"><b>0</b><span>dependency mới · lỗi lint</span></div>
   </div>
   <p class="muted" style="margin-top:.8em">Bước 0: chưa có Spec-Kit ⇒ dựng Specification Package theo Phụ lục A từ tài liệu Buổi 2 (constitution I–VIII, spec, plan, data-model, contracts, checklist).</p>
@@ -254,7 +254,7 @@
   <div class="kicker">Bước 4 — Test</div>
   <h2>Kiểm thử từ AC, không từ code</h2>
   <div class="grid g4" style="flex:0">
-    <div class="card stat"><b>49/49</b><span>AC có test (0 bỏ trống)</span></div>
+    <div class="card stat"><b>50/50</b><span>AC có test (0 bỏ trống)</span></div>
     <div class="card stat"><b>5</b><span>test đồng thời — kỳ vọng đúng 1 thành công</span></div>
     <div class="card stat"><b>88%</b><span>coverage dòng toàn repo</span></div>
     <div class="card stat"><b>96%</b><span>coverage Offer Engine</span></div>
@@ -316,8 +316,8 @@
     <div class="card">
       <table>
         <tr><th>Tiêu chí</th><th>KQ</th></tr>
-        <tr><td>Đáp ứng yêu cầu & AC (42/42 task, 49/49 AC)</td><td><span class="pill ok">Met</span></td></tr>
-        <tr><td>Unit test đạt (64/64)</td><td><span class="pill ok">Met</span></td></tr>
+        <tr><td>Đáp ứng yêu cầu & AC (44/44 task, 50/50 AC)</td><td><span class="pill ok">Met</span></td></tr>
+        <tr><td>Unit test đạt (66/66)</td><td><span class="pill ok">Met</span></td></tr>
         <tr><td>Coverage (88% · module mới ≥ 94%)</td><td><span class="pill ok">Met*</span></td></tr>
         <tr><td>Review xong, không Critical/High mở</td><td><span class="pill ok">Met</span></td></tr>
         <tr><td>Chuẩn code & constitution I–VIII, lint 0</td><td><span class="pill ok">Met</span></td></tr>
@@ -329,7 +329,7 @@
       <h3>Quyết định của con người 👤</h3>
       <ul>
         <li><b>Trần Minh Vương (QA)</b>: PASS – Ready for QA; Hoạt động 2 kiểm kỹ CR-03, CR-09</li>
-        <li><b>Nguyễn Hòa Khiêm (PO)</b>: chấp nhận rủi ro CR-03 (seed crash khi khởi động lại), CR-04 làm tech debt</li>
+        <li><b>Nguyễn Hòa Khiêm (PO)</b>: chấp nhận CR-04 làm tech debt; CR-03 (seed crash khi khởi động lại) được QA tái hiện (DEF-01) ⇒ quyết định sửa ngay — đã sửa 03/12</li>
         <li><b>Vũ Thành Huy (DEV)</b>: xác nhận bản sửa CR-01, CR-02; từ chối CR-05</li>
       </ul>
       <h3 style="margin-top:.8em">Converge phát hiện thêm</h3>
@@ -379,7 +379,7 @@
         <li>Thời gian: slot sát giờ, 00:00–07:00 giờ VN, máy lệch giờ</li>
         <li>Quyền: A thao tác lời mời của B; id lạ</li>
         <li>Hồi quy: hủy / chặn / mở lại / đặt lịch</li>
-        <li>Khởi động lại server (CR-03)</li>
+        <li>Khởi động lại server — DEF-01 đã sửa, QA-04 pass</li>
       </ol>
       <p class="muted" style="margin-top:.8em">Chạy: <code>docker compose up db -d</code> → <code>npm ci</code> → <code>npm test</code> → <code>npm start</code></p>
     </div>

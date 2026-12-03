@@ -11,7 +11,7 @@
 | US2 (P2): từ chối / hết hạn ⇒ tự chuyển lượt (sweeper) | US-10 sửa mức ưu tiên · US-11 dời lịch |
 | US3 (P3): nhân viên theo dõi danh sách chờ, lời mời, kết quả xử lý slot trống | US-12 báo bác sĩ · US-13 admin |
 | UI tối thiểu cho cả hai vai trò | SMS / email / push; trạng thái đã đọc |
-| 49 AC · 42 task · 64 test xanh | Dọn dữ liệu lịch sử |
+| 50 AC · 44 task · 66 test xanh | Dọn dữ liệu lịch sử |
 
 ## 2. Cách chạy
 
@@ -19,7 +19,8 @@
 docker compose up db -d
 export DATABASE_URL="postgres://medbook:medbook@localhost:55432/medbook"
 npm ci && npm run db:migrate && npm run db:seed
-npm test && npm run lint          # kỳ vọng: 64 pass, 0 lint error
+npm test && npm run lint          # kỳ vọng: 66 pass, 0 lint error
+npm run test:qa                    # QA tích hợp trên server thật: 8 pass
 npm start                          # http://localhost:4300 — mật khẩu demo: demo123
 ```
 
@@ -52,7 +53,7 @@ Thử chuyển lượt: thêm 2 người chờ → người 1 **Từ chối** �
 | Mới — backend | `src/config.js`, `src/jobs/offerSweeper.js`, `src/services/{offerService,waitlistService}.js`, `src/repositories/{offer,waitlist,slotRelease,patient}Repository.js`, `src/routes/{offers,waitlist}.routes.js` |
 | Sửa — backend | `src/db/{migrate,seed}.js`, `src/services/{appointmentService,slotService}.js`, `src/repositories/{slot,appointment,doctor}Repository.js`, `src/routes/{appointments,doctors}.routes.js`, `src/utils/validate.js`, `server.js` |
 | UI | Mới `public/js/views/{offers,waitlist}.js`; sửa `public/index.html`, `public/js/main.js`, `public/styles.css` |
-| Test | Mới `tests/waitlist.test.js` (50 test); `tests/api.test.js` **không đổi** |
+| Test | Mới `tests/waitlist.test.js` (52 test), `tests/qa/waitlist.qa.test.js` (8 kịch bản QA); `tests/api.test.js` **không đổi** |
 | Cấu hình | `package.json` (script test `--test-concurrency=1`), `.env.example`, `docker-compose.yml`, `.eslintrc.json` (khôi phục — bản clone bị thiếu) |
 | DB | 3 bảng `waitlist_entries`, `slot_offers`, `slot_release_events`; unique index `one_waiting_entry_per_need`, `one_pending_offer_per_slot`, `one_offer_per_slot_entry` |
 
@@ -72,7 +73,7 @@ API chi tiết: [`api-specification.md`](api-specification.md).
 
 ## 5. Kết quả kiểm thử
 
-- `npm test`: **64/64** (14 cũ + 50 mới), ổn định qua ≥ 3 lần chạy liên tiếp. `npm run lint`: 0 lỗi.
+- `npm test`: **66/66** (14 cũ + 52 mới), ổn định qua ≥ 3 lần chạy liên tiếp. `npm run test:qa`: **8/8**. `npm run lint`: 0 lỗi.
 - Coverage: toàn repo 87,87% dòng; `offerService.js` 97,56%. Chi tiết + bảng AC → test: [`unit-test-report.md`](unit-test-report.md).
 - E2E thủ công trên server thật + UI Chrome: xem `coding-log.md` Batch 3, ảnh `assets/ui-*.jpg`.
 
@@ -80,7 +81,7 @@ API chi tiết: [`api-specification.md`](api-specification.md).
 
 | ID | Mô tả | Mức | Ảnh hưởng QA |
 |---|---|---|---|
-| CR-03 | **HT-GAP-01:** `npm start` chạy seed upsert lịch mẫu 1 về `booked` ở slot 2. Nếu đã hủy lịch 1 và slot 2 được chấp nhận qua lời mời ⇒ **khởi động lại có thể crash** (vi phạm unique index) | Medium | Khi thử, dùng slot tự tạo thay vì slot 2; nếu app không lên: `node src/db/seed.js --reset` |
+| CR-03 | ~~HT-GAP-01: seed ghi đè lịch mẫu làm server không khởi động lại được~~ — **Đã sửa 03/12/2026** (DEF-01, T044: seed không ghi đè dữ liệu người dùng — FR-019) | — | Hồi quy: QA-04, AC-07.12 |
 | CR-04 | `GET /api/patients` trả mọi bệnh nhân cho staff (riêng tư — Q24) | Medium | |
 | CR-05 | 403 vs 404 cho lời mời người khác/không tồn tại ⇒ có thể dò id | Low | |
 | CR-06 | `type` sai được báo 400 trước khi kiểm tra sở hữu | Low | Thứ tự mã lỗi |
@@ -97,7 +98,7 @@ API chi tiết: [`api-specification.md`](api-specification.md).
 3. **Hết hạn**: biên `expires_at = now()`; khởi động lại server khi đang có lời mời quá hạn.
 4. **Quyền**: bệnh nhân gọi API staff; bệnh nhân A phản hồi lời mời của B; id lạ (`1abc`, `-1`, `99999999999`).
 5. **Hồi quy luồng cũ**: hủy lịch, mở lại / chặn giờ, đặt lịch — response và thông báo lỗi phải y như trước.
-6. **Khởi động lại** (CR-03).
+6. **Khởi động lại** — DEF-01 (CR-03) đã sửa; QA-04 dùng làm test hồi quy.
 
 ## 8. AI đã làm đúng / sai
 
@@ -110,19 +111,19 @@ API chi tiết: [`api-specification.md`](api-specification.md).
 
 ## 9. Development Quality Gate (WB-3 Bước 5)
 
-Bằng chứng chạy lại ngày 02/12/2026: `npm test` → 64/64 pass · `npm run lint` → 0 lỗi · coverage 87,98% dòng.
+Bằng chứng chạy lại ngày 02/12/2026: `npm test` → 64/64 pass *(cập nhật 03/12/2026 sau khi sửa DEF-01: 66/66 · QA 8/8)* · `npm run lint` → 0 lỗi · coverage 87,98% dòng.
 
 | # | Tiêu chí (WB-3) | Đánh giá | Bằng chứng |
 |---|---|:-:|---|
-| 1 | Coding task được thực hiện đúng phạm vi | **Đạt** | Phạm vi PO chốt US1 + US2 + US3 (`task-plan.md` §8); `tasks.md` 42/42 `[X]`; không làm phần ngoài phạm vi (đổi lịch, SMS, admin) — `spec.md` §Out of Scope |
-| 2 | Business Rules và Acceptance Criteria liên quan đã được hiện thực | **Đạt** | 12 BR có vị trí hiện thực (`development-context.md` §4, `coding-log.md` §Tổng hợp); 49/49 AC có test xanh (`unit-test-report.md` §2, §2b) |
-| 3 | Unit Tests đã được thực thi và đạt yêu cầu | **Đạt** | 64/64 pass, ổn định qua 3 lần chạy; 5 test đồng thời; QA chấp nhận (`unit-test-report.md` §6) |
+| 1 | Coding task được thực hiện đúng phạm vi | **Đạt** | Phạm vi PO chốt US1 + US2 + US3 (`task-plan.md` §8); `tasks.md` 44/44 `[X]`; không làm phần ngoài phạm vi (đổi lịch, SMS, admin) — `spec.md` §Out of Scope |
+| 2 | Business Rules và Acceptance Criteria liên quan đã được hiện thực | **Đạt** | 12 BR có vị trí hiện thực (`development-context.md` §4, `coding-log.md` §Tổng hợp); 50/50 AC có test xanh (`unit-test-report.md` §2, §2b) |
+| 3 | Unit Tests đã được thực thi và đạt yêu cầu | **Đạt** | 66/66 pass (unit) + 8/8 (QA trên server thật), ổn định qua nhiều lần chạy; 5 test đồng thời; QA chấp nhận (`unit-test-report.md` §6) |
 | 4 | Code Review đã hoàn thành | **Đạt** | 10 phát hiện, có Decision cho từng mục (`review-report.md` §2, §9) |
-| 5 | Không còn Critical Issue chưa được xử lý | **Đạt** | Không có phát hiện Critical; Major CR-01 đã sửa + test hồi quy AC-02.12; Major CR-03, CR-04 được PO chấp nhận là rủi ro có chủ đích |
+| 5 | Không còn Critical Issue chưa được xử lý | **Đạt** | Không có phát hiện Critical; Major CR-01 đã sửa + test hồi quy AC-02.12; Major CR-03 đã sửa sau QA (DEF-01); CR-04 được PO chấp nhận là rủi ro có chủ đích |
 | 6 | Các hạn chế, giả định và rủi ro còn lại đã được ghi nhận | **Đạt** | §6 Known issues (CR-03…CR-10), §7 Khu vực rủi ro; giả định G1–G6 (`development-context.md` §8) |
 
-**Tóm tắt đã hoàn thành:** Offer Engine + outbox + sweeper; 8 API mới; UI cho bệnh nhân và nhân viên; 50 test mới; 14 test cũ không đổi; 0 dependency mới.
-**Rủi ro còn tồn tại:** CR-03 (seed có thể làm server không khởi động lại được), CR-04 (riêng tư danh sách bệnh nhân), CR-09 (sweeper chỉ được kiểm bằng E2E).
+**Tóm tắt đã hoàn thành:** Offer Engine + outbox + sweeper; 8 API mới; UI cho bệnh nhân và nhân viên; 52 test mới + 8 kịch bản QA; 14 test cũ không đổi; 0 dependency mới.
+**Rủi ro còn tồn tại:** ~~CR-03~~ (đã sửa 03/12 — DEF-01), CR-04 (riêng tư danh sách bệnh nhân), CR-09 (sweeper chỉ được kiểm bằng E2E).
 
 **Kết luận của AI:** **PASS – Ready for QA** — cả 6 tiêu chí đạt kèm bằng chứng; rủi ro còn lại đã được ghi nhận và có người chấp nhận.
 
@@ -131,7 +132,7 @@ Bằng chứng chạy lại ngày 02/12/2026: `npm test` → 64/64 pass · `npm 
 | Người phê duyệt | Nội dung |
 |---|---|
 | **Trần Minh Vương** (QA — kiểm soát đầu ra) | **PASS – Ready for QA** (02/12/2026). Đồng ý với kết luận của AI; yêu cầu Hoạt động 2 kiểm kỹ khởi động lại server (CR-03) và sweeper chạy thật (CR-09) |
-| **Nguyễn Hòa Khiêm** (PO) | Chấp nhận rủi ro nghiệp vụ CR-03, CR-04 làm nợ kỹ thuật; xác nhận phạm vi bàn giao |
+| **Nguyễn Hòa Khiêm** (PO) | Chấp nhận rủi ro nghiệp vụ CR-03, CR-04 làm nợ kỹ thuật; xác nhận phạm vi bàn giao *(cập nhật 03/12/2026: CR-03 được QA tái hiện thành DEF-01 và PO quyết định sửa ngay — đã sửa, xác minh)* |
 | **Vũ Thành Huy** (DEV) | Xác nhận code và bản sửa CR-01, CR-02; chấp nhận CR-06…CR-09 làm nợ kỹ thuật; từ chối CR-05 |
 
 Chi tiết 7 tiêu chí theo HUONG-DAN: [`quality-gate.md`](quality-gate.md).

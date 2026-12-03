@@ -90,6 +90,7 @@ Gộp US-03 (từ chối) và US-07 (chuyển lượt). Bệnh nhân từ chối
 | AC-07.9 | P1 đã từ chối S | Slot phù hợp khác trống | P1 vẫn được xét |
 | AC-07.10 | Lời mời thuộc P1 | P2 từ chối | 403; không chuyển lượt |
 | AC-07.11 | Lời mời đã `accepted/declined/expired/withdrawn` | Từ chối | 409; trạng thái không đổi; không tạo lời mời mới |
+| AC-07.12 *(bổ sung sau QA — DEF-01)* | Lịch mẫu #1 đã bị hủy; slot #2 (a) đã có lịch hoạt động của người khác, hoặc (b) vẫn trống / đang có lời mời chờ | Khởi động lại ứng dụng (migrate + seed chạy lại) | Ứng dụng khởi động bình thường; lịch #1 vẫn `cancelled`; (a) lịch mới giữ nguyên, (b) slot #2 vẫn `available` và lời mời không bị rút |
 
 ### User Story 3 — Nhân viên theo dõi và giao diện (Priority: P3)
 
@@ -133,6 +134,7 @@ Gộp US-08, US-09: nhân viên xem danh sách chờ, các lời mời và kết
 - **FR-016** Nhân viên xem danh sách chờ, lời mời, sự kiện slot; bệnh nhân xem lời mời của mình (không thấy ưu tiên).
 - **FR-017** UI tối thiểu: nhân viên thêm/xem danh sách chờ, lời mời, sự kiện; bệnh nhân thấy thẻ lời mời có đếm ngược + Chấp nhận (chọn hình thức) / Từ chối.
 - **FR-018** 16 endpoint cũ không đổi request/response/mã lỗi; `POST /appointments` (đặt trực tiếp) không thêm luật trùng giờ (Q29).
+- **FR-019** *(bổ sung sau QA — DEF-01)* Seed chạy lúc khởi động PHẢI không ghi đè trạng thái do người dùng tạo ra: lịch hẹn mẫu chỉ được tạo nếu chưa tồn tại; trạng thái slot mẫu đã tồn tại chỉ được đổi sang `booked` khi có lịch hoạt động, ngoài ra giữ nguyên (ràng buộc constitution; HT-GAP-01, HT-GAP-02).
 
 ### Key Entities
 
